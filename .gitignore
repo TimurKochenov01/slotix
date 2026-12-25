@@ -1,5 +1,42 @@
-.env
+
+# Виртуальные окружения
 .venv/
+.venv_slotix/
+venv/
+
+# Секретные данные
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Базы данных
+*.sqlite3
+*.sqlite
+*.db
+
+# Python
 __pycache__/
-db.sqlite3
+*.pyc
+*.pyo
+.pytest_cache/
+
+# PyCharm
+.idea/
+
+# Исполняемые файлы
+*.exe
+
+# Резервные копии и логи
+*.bak
+*.bak.*
+*.log
+backups/
+
+# Пользовательские файлы
 media/
+
+# Системные файлы
+.DS_Store
+Thumbs.db
