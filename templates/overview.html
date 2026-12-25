@@ -1,0 +1,21 @@
+<div id="sx-overview">
+<div class="sx-title"><div><small>{% now "l, j E" %}</small><h1>Обзор</h1></div>
+{% if bookings_enabled and business.access_active %}<a class="sx-primary" href="{% url 'booking_new' %}">＋ {{ industry.new_booking }}</a>{% elif 'workorders' in primary and business.access_active %}<a class="sx-primary" href="{% url 'workorders' %}?new=1">＋ Новый заказ</a>{% elif 'sales' in primary and business.access_active %}<a class="sx-primary" href="{% url 'extended_module' 'sales' %}">＋ Продажа</a>{% elif 'clients' in primary and business.access_active %}<a class="sx-primary" href="{% url 'client_new' %}">＋ Новый клиент</a>{% endif %}</div>
+{% if not business.lifetime %}<a class="sx-access" href="{% url 'subscription' %}">{{ business.access_label }} · {{ business.access_until|date:"d.m.Y" }}</a>{% endif %}
+<div class="sx-kpis">
+{% if finance_enabled %}<a href="{% url 'analytics' %}?period=today"><i>{% include 'sx_icon.html' with icon='M3 18l7-7 4 4 7-9M14 6h7v7' %}</i><span>Выручка сегодня</span><b>{{ today_revenue|floatformat:"-2g" }} ₽</b></a>{% endif %}
+{% if bookings_enabled %}<a href="#bookings"><i>{% include 'sx_icon.html' with icon='M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16M9 15l2 2 4-4' %}</i><span>{{ industry.today }}</span><b>{{ today_count }}</b></a>{% endif %}
+{% if 'clients' in primary %}<a href="#clients"><i>{% include 'sx_icon.html' with icon='M10 3a4 4 0 1 0 .01 0M3 20q0-6 7-6t7 6M17 6q6 3 0 6M19 15q3 1 3 5' %}</i><span>Всего клиентов</span><b>{{ client_count }}</b></a>{% endif %}
+{% if services_enabled %}<a href="#services"><i>{% include 'sx_icon.html' with icon='M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5' %}</i><span>{{ industry.services }} · активные</span><b>{{ active_services }}</b></a>{% endif %}
+{% for c in custom_dashboard %}<a href="{% url 'custom_section' c.key %}"><span>{{ c.name }} · {{ c.label }}</span><b>{{ c.value }}</b></a>{% endfor %}
+</div>
+{% if bookings_enabled %}<div class="sx-pair">
+<section><div class="sx-row"><h2>{{ industry.bookings }} за неделю</h2><a href="#bookings">Календарь →</a></div>
+<div class="sx-chart">{% for d,n,h in week %}<a href="/?day={{ d|date:'Y-m-d' }}#bookings" title="{{ d|date:'d.m' }} · {{ n }}"><div><b>{{ n }}</b><i style="height:{{ h }}%"></i></div><span>{{ d|date:'D' }}</span></a>{% endfor %}</div>
+<small>Последние 7 дней без отменённых</small></section>
+<section><div class="sx-row"><h2>{{ industry.upcoming }}</h2><a href="#bookings">Все →</a></div>
+{% for b in upcoming %}<a class="sx-event" href="{% url 'booking_edit' b.pk %}"><time>{{ b.start|date:"H:i" }}<small>{{ b.start|date:"d.m" }}</small></time><span><b>{% if booking_contact and b.display_client %}{{ b.display_client }}{% else %}{{ b.display_service }}{% endif %}</b>{% if booking_contact and b.display_client %}<small>{{ b.display_service }}</small>{% endif %}</span>›</a>{% empty %}<div class="sx-blank">{% include 'sx_icon.html' with icon='M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16M9 15h6' %}<span>Пока нет предстоящих записей</span></div>{% endfor %}</section>
+</div>{% endif %}
+<div class="sx-row"><h2>Быстрый доступ</h2><a href="{% url 'module_settings' %}#home-options">Настроить</a></div>
+<div class="sx-quick">{% for l in shortcuts %}<a href="{{ l.url }}">{% include 'sx_icon.html' with icon=l.path %}<b>{{ l.label }}</b>↗</a>{% empty %}<a href="{% url 'module_settings' %}">＋ Добавить раздел</a>{% endfor %}</div>
+</div>

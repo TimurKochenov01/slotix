@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="/static/ai-interface.css?v=390">
+<div class="sxai" id="sxai" data-space="{{ business.pk }}" data-owner="{{ request.user.pk }}">
+  <div class="sxai-top"><a href="/" class="sxai-back" aria-label="На главную">←</a><span class="sxai-logo">✦</span><div class="sxai-brand"><strong>Slotix AI</strong><small>{{ business.name }} · Ассистент</small></div>{% include 'ai_control.html' %}<details class="sxai-info"><summary aria-label="Информация">ⓘ</summary><p>Команды передаются внешнему AI-сервису. Не отправляйте секреты или лишние персональные данные.</p></details></div>
+  <div class="sxai-history" id="sxai-history" role="log" aria-label="История чата">
+    {% include 'ai_messages.html' %}
+    <form method="post" class="sxai-quick" hidden>{% include "workspace_csrf.html" %}<input type="hidden" name="quick_booking" value="1"><input type="hidden" name="day"><input type="hidden" name="slot"><input type="hidden" name="staff_id"><input type="hidden" name="service_id"><input type="hidden" name="client_id"><strong>Новая запись</strong><div class="sxai-quick-label"></div><label>Имя клиента<input name="client_name" maxlength="120" required autocomplete="off"></label><div class="sxai-client-results"></div><div class="sxai-quick-actions"><button type="button" class="sxai-quick-cancel">Отмена</button><button type="submit">Подтвердить запись</button></div></form><div class="sxai-wait" hidden role="status"><span>✦</span><i></i><i></i><i></i> Slotix AI думает…</div>
+  </div>
+  <div class="sxai-bottom"><button type="button" id="chat-down" hidden aria-label="К последнему сообщению">↓</button>
+  <div id="chat-confirm">{% include 'ai_confirm.html' %}</div>
+  <div id="chat-error" role="alert" hidden>Ответ не получен. Проверьте историю перед повторной отправкой. <a href="{% url 'ai_chat' %}">Обновить чат</a></div>
+  <form method="post" class="sxai-compose">{% include "workspace_csrf.html" %}<textarea class="sxai-input" name="message" rows="1" maxlength="2000" required placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea><button type="submit" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form><div class="sxai-note"><span id="chat-draft"></span>Проверяйте важные данные.</div></div>
+</div>
+<script src="/static/ai-interface.js?v=430" defer></script>
+{% endblock %}

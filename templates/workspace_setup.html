@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.slotix-app main:has(.onboard){max-width:560px;padding:20px 18px 32px;}
+.slotix-app main:has(.onboard)>header{margin-bottom:28px;}
+.slotix-app .onboard{background:transparent;border:0;box-shadow:none;padding:0;margin:0;color:#211d35;}
+.onboard [hidden]{display:none!important;}
+.onboard .kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;}
+.onboard h1{font-size:clamp(26px,7vw,34px);line-height:1.17;letter-spacing:-.8px;margin:12px 0;}
+.onboard .intro{font-size:14px;color:#777382;margin:0 0 24px;}
+.onboard .choice{position:relative;display:flex;align-items:center;gap:13px;padding:16px;background:#fff;border:1.5px solid #e4e1ef;border-radius:17px;margin:0 0 10px;cursor:pointer;min-height:68px;transition:border-color .18s,background .18s;}
+.onboard .choice:has(input:checked){border-color:var(--accent);background:var(--crm-soft);}
+.onboard .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px;}
+.onboard .choice input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;padding:0;}
+.onboard .choice::after{content:'';width:20px;height:20px;border:2px solid #d1ccdf;border-radius:50%;margin-left:auto;flex:none;}
+.onboard .choice:has(input:checked)::after{border:6px solid var(--accent);background:white;}
+.onboard .choice strong,.onboard .choice small{display:block;}
+.onboard .choice small{font-size:12px;font-weight:400;margin-top:4px;line-height:1.4;}
+.onboard .choice-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--crm-soft);border-radius:13px;font-size:23px;color:var(--accent);}
+.onboard .field-card{background:white;border:1px solid #e4e1ef;border-radius:17px;padding:17px;margin:14px 0;min-width:0;}
+.onboard .field-card p{margin:10px 0;}
+.onboard .field-card p:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.onboard input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent);}
+.slotix-app .onboard .primary{background:var(--accent);color:var(--crm-on,#fff);min-height:54px;border-radius:15px;}
+.slotix-app .onboard .secondary{background:white;color:var(--accent);border:1px solid #ded9ef;min-height:54px;border-radius:15px;}
+.onboard .actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:24px;}
+.onboard .actions button:disabled{opacity:.4;cursor:default;}
+.onboard .meter{height:6px;background:#e4e0f0;border-radius:20px;overflow:hidden;margin:10px 0 28px;}
+.onboard .meter span{display:block;height:100%;background:var(--accent);border-radius:20px;transition:width .25s;}
+.onboard fieldset.question{border:0;padding:0;margin:0;min-width:0;animation:onboard-in .23s ease-out;}
+.onboard fieldset legend{font-size:clamp(24px,6.5vw,32px);line-height:1.2;font-weight:750;letter-spacing:-.5px;padding:0;margin:0 0 25px;width:100%;}
+.onboard #review p{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:0;padding:12px 0;border-bottom:1px solid #eeedf4;}
+.onboard #review p:last-child{border:0;}.onboard #review b{color:var(--accent);flex:none;}
+.onboard .return{display:block;text-align:center;margin-top:18px;color:var(--accent);text-decoration:none;font-size:14px;}
+@keyframes onboard-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.onboard *{animation:none!important;transition:none!important;}}
+</style>
+<section class="onboard">
+<div class="kicker">Шаг 2 · Конфигурация</div>
+<h1>{{ business.module_preferences.activity|default:business.name }}</h1>
+<p class="intro">Ответьте на вопросы о вашем бизнесе. Каждый ответ подключает рабочий раздел или параметр. Записи требуют клиентов, услуг и сотрудников.</p>
+<form method="post">
+{% csrf_token %}
+{{ questions|json_script:"question-data" }}{{ submitted|json_script:"answer-data" }}
+{% if question_error %}<p role="alert">{{ question_error }}</p>{% endif %}
+<div id="quiz"><div id="progress" class="kicker" aria-live="polite"></div><div class="meter"><span id="meter-fill"></span></div>
+{% for key, question, parent in questions %}
+<fieldset class="question" data-key="{{ key }}" data-parent="{{ parent|default_if_none:'' }}">
+<legend>{{ question }}</legend>
+<label class="choice"><input type="radio" name="q_{{ key }}" value="yes"><span class="choice-icon">✓</span><strong>Да</strong></label>
+<label class="choice"><input type="radio" name="q_{{ key }}" value="no"><span class="choice-icon">−</span><strong>Нет</strong></label>
+</fieldset>
+{% endfor %}
+<div class="actions"><button type="button" class="secondary" id="back">Назад</button><button type="button" class="primary" id="next">Продолжить</button></div>
+</div>
+<div id="finish">
+<h2>Проверьте конфигурацию</h2><div id="review" class="field-card"></div>
+<h2>Настройте внешний вид</h2><div class="field-card"><label>Основной цвет <input type="color" name="color" value="{{ crm_theme }}" id="setup-color"></label><h2>Нижнее меню</h2><p>Выберите до четырёх подключённых разделов.</p><input type="hidden" name="custom_navigation" value="1"><div id="setup-nav"></div><p id="setup-preview"></p></div>
+{{ rows.management_form }}{{ rows.non_form_errors }}
+{% for row in rows %}
+<div class="field-card">{{ row.as_p }}</div>
+{% endfor %}
+<div hidden>{{ form.as_p }}</div>
+<button class="primary" name="action" value="skip" formnovalidate>Открыть CRM</button>
+</div>
+</form>
+</section>
+<script>
+(() => {
+ const questions = [...document.querySelectorAll('.question')];
+ const saved = JSON.parse(document.getElementById('answer-data').textContent);
+ const nav = document.getElementById('setup-nav');
+
+ const options = [['workorders','Заказы'],['bookings','Записи'],['clients','Клиенты'],['finance','Финансы'],['inventory','Склад'],['services','Услуги'],['staff','Сотрудники'],['completed_work','Работы']];
+ let chosen = null;
+ function updateNav(){
+   const yes = k => answer(questions.find(q=>q.dataset.key===k))==='yes';
+   const available = options.filter(([k])=>yes(k)).filter(([k])=>k!=='completed_work'||yes('workorders'));
+   if(chosen===null)chosen=available.slice(0,4).map(([k])=>k);
+   chosen=chosen.filter(k=>available.some(([v])=>v===k));
+   nav.replaceChildren();
+   available.forEach(([k,label])=>{const row=document.createElement('label');row.style.display='flex';row.style.gap='10px';const input=document.createElement('input');input.type='checkbox';input.name='navigation';input.value=k;input.checked=chosen.includes(k);input.disabled=!input.checked&&chosen.length>=4;input.onchange=()=>{chosen=input.checked?[...chosen,k]:chosen.filter(v=>v!==k);updateNav();};row.append(input,document.createTextNode(label));nav.append(row);});
+   document.getElementById('setup-preview').textContent=['Главная',...available.filter(([k])=>chosen.includes(k)).map(([,label])=>label),'Ещё'].join(' · ');
+ }
+ const finish = document.getElementById('finish');
+ const back = document.getElementById('back');
+ const next = document.getElementById('next');
+ const answer = q => q?.querySelector('input:checked')?.value;
+ const eligible = q => (!q.dataset.parent || answer(questions.find(x => x.dataset.key === q.dataset.parent)) === 'yes') && (q.dataset.key !== 'online' || ['clients','services','staff'].every(k=>answer(questions.find(x=>x.dataset.key===k))==='yes'));
+ questions.forEach(q => q.querySelectorAll('input').forEach(i => {i.checked = saved[q.dataset.key] === i.value;}));
+ let index = questions.filter(eligible).findIndex(q => !answer(q));
+ if(index < 0) index = questions.filter(eligible).length;
+ function show() {
+   const active = questions.filter(eligible);
+   index = Math.min(index, active.length);
+   const current = active[index];
+   questions.forEach(q => {q.hidden = q !== current; q.querySelectorAll('input').forEach(i => i.disabled = !eligible(q));});
+   finish.hidden = !!current;
+   if(!current)updateNav();
+   document.getElementById('progress').textContent = current ? `Вопрос ${index+1} из ${active.length}` : 'Опрос завершён';
+   document.getElementById('meter-fill').style.width = `${index / Math.max(active.length,1)*100}%`;
+   back.disabled = index === 0;
+   next.hidden = !current;
+   next.disabled = !answer(current);
+   const review = document.getElementById('review'); review.replaceChildren();
+   active.filter(q => answer(q)).forEach(q => {const p = document.createElement('p'); const label=document.createElement('span'); label.textContent=q.querySelector('legend').textContent; const value=document.createElement('b'); value.textContent=answer(q)==='yes'?'Да':'Нет'; p.append(label,value); review.append(p);});
+ }
+ questions.forEach(q => q.addEventListener('change', () => {questions.forEach(child=>{if(!eligible(child))child.querySelectorAll('input').forEach(i=>i.checked=false);});show();}));
+ next.addEventListener('click',()=>{if(answer(questions.filter(eligible)[index])){index++;show();}});
+ back.addEventListener('click',()=>{if(index>0){index--;show();}});
+ show();
+})();
+</script>
+{% endblock %}

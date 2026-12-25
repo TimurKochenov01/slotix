@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+    <h1>Мои CRM</h1>
+    <p>Выберите рабочее пространство. Данные каждого бизнеса хранятся отдельно.</p>
+    {% for item in businesses %}
+    <section style="border:1px solid #ded9eb;border-radius:14px;padding:14px;margin:12px 0">
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.module_preferences.activity|default:'Персональная CRM' }} · {{ item.access_label }}</p>
+        {% if current.pk == item.pk %}<p>Текущий бизнес</p>{% endif %}
+        <form method="post">{% csrf_token %}
+            <input type="hidden" name="business" value="{{ item.pk }}">
+            <button name="action" value="switch">Открыть CRM</button>
+        </form>
+        <p><a style="color:#c03939" href="{% url 'delete_workspace' item.pk %}">Удалить бизнес</a></p>
+    </section>
+    {% empty %}<p>У вас пока нет бизнеса.</p>{% endfor %}
+    <p><a href="{% url 'new_workspace' %}">+ Собрать новую CRM</a></p>
+    {% if current %}<form method="post">{% csrf_token %}<button name="action" value="leave">Выйти из текущего бизнеса</button></form>{% endif %}
+</section>
+{% endblock %}

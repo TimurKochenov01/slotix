@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<div class="dashboard" id="dashboard">
+<div class="panel" data-panel="home"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Привет{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}!</h1><p>{{ business.name|default:'Создайте свой бизнес' }}</p>
+<div class="hero"><small>Ваша студия</small><h2>{{ business.name|default:'Начните работу' }}</h2><p>{% if business %}{% if business.lifetime %}Бессрочный доступ{% else %}Пробный период до {{ business.trial_until|date:'d.m.Y' }}{% endif %}{% else %}14 дней бесплатного доступа{% endif %}</p><a href="#settings">Настройки бизнеса →</a></div>
+<div class="stats">{% for label in stat_labels %}<div class="tile"><small>{{ label }}</small>{% if label == "Активные услуги" %}<strong>{{ active_services }}</strong><small>Услуг доступно</small>{% else %}<strong>—</strong><small>Скоро</small>{% endif %}</div>{% endfor %}</div>
+<section><h2>Ближайшие записи</h2><div class="empty"><span>◷</span><strong>Модуль в разработке</strong><p>Здесь будет расписание ваших клиентов.</p></div></section></div>
+<div class="panel" data-panel="bookings" hidden><section><h1>Записи</h1><p>Календарь и управление визитами появятся в следующем обновлении.</p></section></div>
+<div class="panel" data-panel="clients" hidden><section><h1>Клиенты</h1><p>База клиентов пока недоступна.</p></section></div>
+{% include 'services_panel.html' %}
+<div class="panel" data-panel="settings" hidden><section><h1>Настройки бизнеса</h1><form method="post" action="/#settings">{% csrf_token %}{{ form.as_p }}<button>Сохранить изменения</button></form></section></div>
+<nav class="bottom-nav" aria-label="Навигация">{% for key,label,path in nav_items %}<a href="#{{ key }}" data-nav="{{ key }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path }}"/></svg><span>{{ label }}</span></a>{% endfor %}</nav></div>
+<script src="/static/dashboard.js?v=20261207-2" defer></script>{% endblock %}

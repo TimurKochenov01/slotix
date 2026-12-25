@@ -1,0 +1,28 @@
+<button id="control-open" type="button" aria-haspopup="dialog">Настройки</button>
+<dialog id="control-panel" aria-labelledby="control-title">
+  <div class="control-heading"><strong id="control-title">Управление CRM</strong><button type="button" aria-label="Закрыть" data-close-panel>×</button></div>
+  <div class="control-tools">
+    <input type="search" placeholder="Найти раздел или функцию" aria-label="Поиск настроек">
+    <div><button type="button" data-prompt="Покажи меню">Моё меню</button>
+    <button type="button" data-prompt="Покажи историю настроек">История</button>
+    <button type="button" data-prompt="Отмени последнее изменение настроек">Откат</button>
+    <button type="button" data-prompt="Помощь по настройкам">Примеры</button></div>
+    <small>Выберите действие, затем отправьте команду в чат. Изменения потребуют подтверждения.</small>
+  </div>
+  <div class="control-body">
+    {% for code,c in controls.items %}
+    <div class="control-row" data-search="{{ c.caption }} {{ code }} {{ c.display }}">
+      <div><strong>{{ c.caption }}</strong><small>{% if c.template_only %}Шаблон{% elif not c.ready %}В разработке{% elif c.enabled %}Включено{% else %}Выключено{% endif %}</small></div>
+      {% if c.ready %}<div>
+        <button type="button" data-prompt="{% if c.enabled %}Отключи{% else %}Включи{% endif %} {{ c.target }}">{% if c.enabled %}Отключить{% elif c.template_only %}Создать{% else %}Включить{% endif %}</button>
+        {% if c.page %}
+        <button type="button" data-prompt="{% if c.side %}Убери {{ c.target }} из бокового меню{% else %}Добавь {{ c.target }} в боковое меню{% endif %}">{% if c.side %}−{% else %}+{% endif %} Меню</button>
+        <button type="button" data-prompt="{% if c.pin %}Убери {{ c.target }} из избранного{% else %}Добавь {{ c.target }} в избранное{% endif %}">{% if c.pin %}−{% else %}+{% endif %} Избранное</button>
+        <button type="button" data-prompt="{% if c.home %}Убери {{ c.target }} с главной{% else %}Добавь {{ c.target }} на главную{% endif %}">{% if c.home %}−{% else %}+{% endif %} Главная</button>
+        {% endif %}
+      </div>{% endif %}
+    </div>
+    {% endfor %}
+    <p hidden>Совпадений нет. Можно создать собственный раздел через чат.</p>
+  </div>
+</dialog>

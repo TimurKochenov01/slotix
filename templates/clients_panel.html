@@ -1,0 +1,23 @@
+<div class="panel" data-panel="clients" hidden>
+    <h1>Клиенты</h1>
+    <p>Ваша клиентская база</p>
+    {% if business %}<a class="service-add" href="{% url 'client_new' %}">+ Добавить клиента</a>
+    <div class="analytics-period" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0"><a href="/?client_filter=all&amp;q={{ client_query|urlencode }}#clients" {% if client_filter == 'all' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if client_filter == 'all' %}background:var(--accent);color:white;{% endif %}">Все</a><a href="/?client_filter=new&amp;q={{ client_query|urlencode }}#clients" {% if client_filter == 'new' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if client_filter == 'new' %}background:var(--accent);color:white;{% endif %}">Новые за месяц</a><a href="/?client_filter=debt&amp;q={{ client_query|urlencode }}#clients" {% if client_filter == 'debt' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if client_filter == 'debt' %}background:var(--accent);color:white;{% endif %}">С задолженностью</a></div><form class="client-search" action="/#clients" method="get"><input type="hidden" name="client_filter" value="{{ client_filter }}"><input name="q" value="{{ client_query }}" placeholder="Имя, телефон или Telegram" aria-label="Поиск клиентов"><button>Найти</button>
+    </form>
+    {% if client_query %}<a class="service-link" href="/#clients">Сбросить поиск</a>
+    {% endif %}
+    <div class="stats">
+        <div class="tile"><small>Всего клиентов</small><strong>{{ client_count }}</strong>
+        </div>
+        <div class="tile"><small>Новые за месяц</small><strong>{{ new_clients }}</strong>
+        </div>
+    </div>
+    <div class="sx-catalog">{% for client in clients %}<a class="client-card" href="{% url 'client_detail' client.pk %}"><span class="client-avatar">{{ client.name|slice:':1'|upper }}</span><span><strong>{{ client.name }}</strong><small>{{ client.phone|default:client.telegram }}</small></span><span class="client-arrow">›</span></a>
+    {% empty %}
+    <section>
+        <p>Клиенты не найдены.</p>
+    </section>
+    {% endfor %}</div>{% include "list_pages.html" with pager=client_pager %}
+    {% else %}<a class="service-add" href="#settings">Создать бизнес</a>
+    {% endif %}
+</div>

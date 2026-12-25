@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="/static/core40.css?v=400">
+<div class="c40" data-kind="{{ w.kind }}">
+<div class="c40-bar"><a href="/">← Обзор</a><a href="?view=table">Таблица и архив</a><a href="/modules/fields/?section={{ section.nav_key }}">Поля</a><a href="/operations/report/{{ section.nav_key }}/">Отчёт и правила</a></div>
+<div class="c40-bar"><h1>{{ section.name }}</h1>{% if business.access_active %}<a class="c40-new" href="{% url 'custom_record_new' section.nav_key %}">＋ {{ w.unit }}</a>{% endif %}</div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div class="c40-stats">{% for caption,n in w.stats %}<div><small>{{ caption }}</small><strong>{{ n }}</strong></div>{% endfor %}</div>
+<form class="c40-filter" method="get"><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Поиск" aria-label="Поиск">
+<select name="status" aria-label="Этап"><option value="">Все этапы</option>{% for st in statuses %}<option value="{{ st.pk }}" {% if request.GET.status == st.pk|stringformat:"s" %}selected{% endif %}>{{ st.name }}</option>{% endfor %}</select>
+<button>Найти</button><a href="?">Сбросить</a></form>
+{% if w.mode == 'board' %}
+<div class="c40-board">{% for stage in w.stages %}<div class="c40-lane" {% if stage.id and not stage.archived %}data-stage="{{ stage.id }}"{% endif %}>
+<h3>{{ stage.name }} <small>{{ stage.count }}</small></h3>{% if w.numeric %}<small>{{ w.metric }} · {{ stage.total }}</small>{% endif %}
+{% for card in stage.cards %}{% include 'card40.html' %}{% empty %}<p class="c40-empty">Нет карточек на странице</p>{% endfor %}</div>{% endfor %}</div>
+{% else %}
+<div class="c40-{{ w.mode }}">
+{% if w.mode == 'sheet' %}<div class="c40-sheet-head"><strong>{{ w.unit }}</strong><strong>{{ w.focus }}</strong><strong>{{ w.metric }}</strong><strong>Действия</strong></div>{% endif %}
+{% for card in w.cards %}{% if w.mode == 'agenda' %}{% ifchanged card.date %}<h3>{{ card.date }}</h3>{% endifchanged %}{% endif %}
+{% include 'card40.html' %}{% empty %}<p class="c40-empty">Пока нет записей. Добавьте первую карточку или измените фильтр.</p>{% endfor %}</div>
+{% endif %}
+{% if page.has_other_pages %}<div class="c40-bar">{% if page.has_previous %}<a href="?{{ query_string }}&page={{ page.previous_page_number }}">← Назад</a>{% endif %}{{ page.number }} / {{ page.paginator.num_pages }}{% if page.has_next %}<a href="?{{ query_string }}&page={{ page.next_page_number }}">Далее →</a>{% endif %}</div>{% endif %}
+<details><summary>Инструменты раздела</summary><div class="c40-bar"><a href="?view=table">Импорт и расширенные фильтры</a><a href="?{{ query_string }}&export=xlsx">Excel</a><a href="?{{ query_string }}&export=csv">CSV</a><a href="{% url 'custom_schema' section.nav_key %}">Расширенные настройки</a></div></details>
+</div><script src="/static/core40.js" defer></script>{% endblock %}

@@ -1,0 +1,9 @@
+{% if transfer %}<section>
+{% if transfer.done %}<h2>Операция выполнена</h2><p>{{ transfer.done.title }} · {{ transfer.done.created|date:"d.m.Y H:i" }}</p>
+{% with op=transfer.done %}
+{% if op.order_id %}<a href="{% url 'workorders' %}">Заказ №{{ op.order_id }}</a>{% elif op.receipt_id %}<a href="{% url 'extended_module' 'sales' %}">Чек №{{ op.receipt_id }}</a>{% elif op.expense_id %}<a href="{% url 'expenses' %}">Расход №{{ op.expense_id }}</a>{% elif op.data.document %}<a href="{% url 'stock_documents' %}">Документ №{{ op.data.document }}</a>{% elif op.data.task %}<a href="{% url 'custom_tasks' %}">Задача №{{ op.data.task }}</a>{% endif %}
+<p>{{ op.data.summary }}</p>{% endwith %}
+{% elif transfer.error %}<p>{{ transfer.error }}</p><a href="/modules/">Настройки CRM</a> · <a href="{% url 'custom_schema' section.nav_key %}">Настроить связь</a>
+{% else %}<h2>{{ transfer.label }}</h2>{% for line in transfer.lines %}<p>{{ line }}</p>{% endfor %}
+<p>Используются сохранённые значения. Последующее редактирование карточки не изменит операцию.</p>
+<form method="post">{% include "workspace_csrf.html" %}<button name="transfer" value="{{ transfer.token }}">Подтвердить операцию</button></form>{% endif %}</section>{% endif %}

@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Онлайн-запись — {{ business.name }}</title>
+    <style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4fa;color:#201d35;font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 32px}header{background:#282044;color:white;border-radius:24px;padding:26px;margin-bottom:20px}header img{width:64px;height:64px;object-fit:contain;border-radius:14px;background:white}header small{color:#d9d1ff;display:block}h1{font-size:29px;line-height:1.15;margin:12px 0}header p{color:#e0dcef;margin:8px 0}section{background:white;border:1px solid #e8e5f0;border-radius:20px;padding:20px;margin-bottom:12px}section small{display:block;color:#6554e8;font-weight:800;letter-spacing:1px;font-size:12px;margin-bottom:12px}label{display:block;font-weight:650;margin:12px 0 6px}input:not([type=checkbox]),select{display:block;width:100%;min-width:0;min-height:50px;border:1px solid #dedbe9;border-radius:12px;background:#faf9fd;color:#201d35;padding:12px;font:inherit}input:focus,select:focus{outline:2px solid #6554e8;outline-offset:2px}button{width:100%;min-height:54px;border:0;border-radius:14px;background:#6554e8;color:white;font:inherit;font-weight:750;padding:14px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:400}.consent input{flex:none;width:20px;height:20px;margin:0;accent-color:#6554e8}section p,footer,.hint{font-size:13px;color:#68647a}footer{text-align:center;padding:18px}a{color:#6554e8}.errorlist{color:#a52222;font-size:14px;padding-left:20px}header,section{overflow-wrap:anywhere}
+    
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar button,.slots button,.month button{min-height:40px;padding:6px;background:#f1eeFA;color:#5140bc;border-radius:9px}.calendar button[aria-pressed=true],.slots button[aria-pressed=true]{background:#6554e8;color:white}.calendar span{text-align:center;font-size:12px}.month{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.month button{width:42px}.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.enhanced #id_slot{display:none}
+    </style>
+<link rel="stylesheet" href="/static/date-picker.css?v=177"><script defer src="/static/date-picker.js?v=177"></script></head>
+<body class="slotix-public" style="--accent: {{ business.color }}">
+    <main>
+        <header>
+            {% if business.logo %}<img src="{{ business.logo.url }}" alt="">{% endif %}
+            <small>ОНЛАЙН-ЗАПИСЬ</small>
+            <h1>{{ business.name }}</h1>
+            <p>{{ business.description }}</p>
+        </header>
+        {% if closed %}
+            <section>Онлайн-запись отключена.</section>
+        {% elif confirmation %}
+            <section>
+                <h2>Вы записаны!</h2>
+                <p>{{ confirmation.service }} · {{ confirmation.staff }}</p>
+                <p>{{ confirmation.start }} (МСК)</p>
+                {% if confirmation.token %}<p>Сохраните личную ссылку, чтобы перенести или отменить запись:</p><a href="{% url 'customer_manage' confirmation.token %}">Управлять записью</a><p><input readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'customer_manage' confirmation.token %}" onclick="this.select()"></p>{% endif %}<a href="{% url 'public_booking' business.slug %}">Создать ещё запись</a>
+            </section>
+        {% else %}
+            <form method="post" id="public-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <section><small>01 / УСЛУГА</small>{{ form.service.label_tag }}{{ form.service }}{{ form.service.errors }}</section>
+                <section><small>02 / СОТРУДНИК</small>{{ form.staff.label_tag }}{{ form.staff }}{{ form.staff.errors }}<p class="hint">{% if not form.service.value %}Сначала выберите услугу.{% elif not form.staff.field.queryset.exists %}Нет доступных сотрудников для этой услуги. Свяжитесь со студией.{% endif %}</p></section>
+                <section><small>03 / ВРЕМЯ</small>{{ form.day.label_tag }}{{ form.day }}{{ form.day.errors }}<div id="calendar-ui" hidden><div class="month"><button type="button" id="prev-month" aria-label="Предыдущий месяц">‹</button><strong id="month-label"></strong><button type="button" id="next-month" aria-label="Следующий месяц">›</button></div><div class="calendar" id="calendar-grid"></div></div>{{ form.slot.label_tag }}{{ form.slot }}{{ form.slot.errors }}<div class="slots" id="slot-grid"></div><p id="availability-message" role="status"></p><p>Время московское. Если окон нет, выберите другую дату.</p></section>
+                <section><small>04 / КОНТАКТЫ</small>{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}<label class="consent">{{ form.consent }} {{ form.consent.label }}</label>{{ form.consent.errors }}</section>
+                <button type="submit">Подтвердить запись</button>
+            </form>
+            <script>
+(function () {
+    const form = document.getElementById('public-form');
+    const {service, staff, day, slot} = form.elements;
+    const submit = form.querySelector('button[type="submit"]');
+    const grid = document.getElementById('calendar-grid');
+    const slots = document.getElementById('slot-grid');
+    const message = document.getElementById('availability-message');
+    const parse = s => new Date(s + 'T12:00:00');
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    let month = parse(day.value || day.min), sequence = 0, busy = false;
+    month.setDate(1);
+    function updateButton(){submit.disabled = busy || !(service.value && staff.value && day.value && slot.value);}
+    function drawCalendar(){
+        grid.replaceChildren();
+        document.getElementById('month-label').textContent = month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+        for(const label of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']){const s=document.createElement('span');s.textContent=label;grid.append(s);}
+        for(let i=0;i<(month.getDay()+6)%7;i++)grid.append(document.createElement('span'));
+        const last=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+        for(let i=1;i<=last;i++){
+            const value=iso(new Date(month.getFullYear(),month.getMonth(),i));
+            const b=document.createElement('button');b.type='button';b.textContent=i;b.disabled=value<day.min||value>day.max;b.setAttribute('aria-pressed',String(value===day.value));
+            b.onclick=()=>{day.value=value;drawCalendar();refresh();};grid.append(b);
+        }
+        document.getElementById('prev-month').disabled=iso(new Date(month.getFullYear(),month.getMonth(),0))<day.min;
+        document.getElementById('next-month').disabled=iso(new Date(month.getFullYear(),month.getMonth()+1,1))>day.max;
+    }
+    function drawSlots(){
+        slots.replaceChildren();
+        for(const option of slot.options){if(!option.value)continue;const b=document.createElement('button');b.type='button';b.textContent=option.text;b.setAttribute('aria-pressed',String(slot.value===option.value));b.onclick=()=>{slot.value=option.value;drawSlots();updateButton();};slots.append(b);}
+    }
+    async function refresh(){
+        const id=++sequence;busy=true;slot.replaceChildren(new Option('Выберите время',''));drawSlots();updateButton();message.textContent='Загрузка…';
+        const selected=staff.value;
+        staff.disabled=true;
+        staff.replaceChildren(new Option('Выберите специалиста',''));
+        try{
+            const params=new URLSearchParams({availability:'1',service:service.value,staff:selected,day:day.value});
+            const response=await fetch(location.pathname+'?'+params,{cache:'no-store'});
+            if(!response.ok)throw Error('HTTP');const data=await response.json();if(id!==sequence)return;
+            staff.replaceChildren(new Option('Выберите специалиста',''));
+            for(const s of data.staff)staff.add(new Option(s.name,String(s.id)));
+            staff.value=data.staff.some(s=>String(s.id)===selected)?selected:'';
+            staff.disabled=!data.staff.length;
+            for(const t of data.slots)slot.add(new Option(t,t));
+            message.textContent=!service.value?'Выберите услугу.':!data.staff.length?'Нет мастеров для этой услуги.':!staff.value?'Выберите мастера.':!data.slots.length?'На этот день нет свободного времени.':'';
+        }catch(e){if(id===sequence)message.textContent='Не удалось загрузить время. Измените дату или попробуйте снова.';}
+        finally{if(id===sequence){busy=false;drawSlots();updateButton();}}
+    }
+    document.getElementById('calendar-ui').hidden=true;form.classList.add('enhanced');
+    document.getElementById('prev-month').onclick=()=>{month.setMonth(month.getMonth()-1);drawCalendar();};
+    document.getElementById('next-month').onclick=()=>{month.setMonth(month.getMonth()+1);drawCalendar();};
+    service.onchange=refresh;staff.onchange=refresh;day.onchange=refresh;
+    drawCalendar();drawSlots();updateButton();refresh();
+    window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+})();
+            </script>
+        {% endif %}
+        <footer>Powered by Slotix</footer>
+    </main>
+</body>
+</html>

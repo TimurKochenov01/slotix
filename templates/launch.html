@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="/static/launch.css?v=360">
+<div id="launch">
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" id="launch-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}">
+{% if draft.review %}
+<section id="review"><small>Проверка перед созданием</small><h1><i style="background:{{ draft.color }}"></i>{{ draft.name|default:"Новая CRM" }}</h1><p>{{ plan.activity }}</p>
+{% if draft.added %}<p>Для работы выбранных функций также нужны {{ draft.added|join:", " }}. Они добавлены в конфигурацию.</p>{% endif %}
+{% if not draft.name %}<label>Название CRM<input name="name" required maxlength="100"></label>{% endif %}
+<h2>Разделы и функции</h2>
+{% for row in rows %}{% if row.selected %}<div class="launch-line"><b>{{ row.label }}</b>{% for k,v in row.features %}{% if k in plan.features %}<span>{{ v }}</span>{% endif %}{% endfor %}
+{% if row.table %}{% include 'launch_schema.html' with table=row.table %}{% endif %}</div>{% endif %}{% endfor %}
+<h2>Избранное</h2><p>{{ tabs|join:' · '|default:'Только главная' }}</p>
+<h2>Быстрый доступ</h2><p>{{ cards|join:' · '|default:'Без дополнительных кнопок' }}</p>
+<p>Онлайн-запись остаётся выключенной до публикации в настройках.</p>
+<div class="launch-actions"><button name="action" value="edit" formnovalidate>Изменить</button><button name="action" value="confirm" class="go">Создать CRM</button></div></section>
+{% else %}
+<h1>Создайте свою CRM</h1>
+<label>Название бизнеса<input name="name" value="{{ draft.name }}" placeholder="Название можно указать позже" maxlength="100"></label>
+<section id="chat"><h2><span class="spark">✦</span> Slotix AI</h2>
+<p>Расскажите, как устроена работа. Я подберу разделы, предложу поля и соберу первый вариант CRM.</p>
+<div class="talk" aria-live="polite">{% for m in draft.history %}<div class="msg {{ m.role }}">{{ m.content|linebreaksbr }}</div>{% endfor %}</div>
+<textarea name="description" maxlength="2400" rows="4" aria-label="Сообщение ассистенту" placeholder="{% if draft.history %}Что добавить или изменить?{% else %}У нас мебельная мастерская. Делаем кухни на заказ, закупаем материалы, платим мастерам сдельно и доставляем готовую мебель.{% endif %}">{{ draft.text }}</textarea>
+<small>Сообщения и текущая конфигурация передаются Groq. Не вводите данные клиентов и секреты.</small>
+<button name="action" value="ask" class="go" id="ask">{% if draft.history %}Отправить{% else %}Подобрать конфигурацию{% endif %} →</button>
+{% if plan %}<a href="#configuration">Перейти к настройкам ↓</a>{% endif %}
+</section>
+<details class="presets" {% if draft.mode == 'templates' and not plan %}open{% endif %}><summary>Готовые решения · {{ presets|length }}</summary>
+<p>Можно совместить несколько направлений. Применение заменит текущий вариант настроек. Переписка сохранится.</p>
+<div class="options">{% for key,s in presets.items %}<label><input type="checkbox" name="preset" value="{{ key }}"><span>{{ s.label }}<small>{% for t in s.sections %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span></label>{% endfor %}</div>
+<button name="action" value="templates">Применить выбранные шаблоны</button></details>
+<button name="action" value="manual" class="simple">Собрать вручную</button>
+{% if plan %}<section id="configuration"><h2>Ваша конфигурация</h2>
+<label>Направление<input name="activity" value="{{ plan.activity }}" maxlength="100"></label>
+<label>Цвет CRM <input type="color" name="color" value="{{ draft.color }}"></label>
+<h3>Модули и разделы</h3>
+<p>Отметьте нужное. Связанные модули появятся на шаге проверки.</p>
+<input type="search" id="filter-modules" aria-label="Найти модуль" placeholder="Найти модуль">
+<div class="options">{% for row in rows %}<div class="choice"><label><input type="checkbox" name="keys" value="{{ row.key }}" {% if row.selected %}checked{% endif %}>{{ row.label }}</label>
+{% if row.features %}<details><summary>Функции</summary>{% for k,v in row.features %}<label><input type="checkbox" value="{{ k }}" name="features" {% if k in plan.features %}checked{% endif %}>{{ v }}</label>{% endfor %}</details>{% endif %}
+{% if row.table %}<details><summary>Поля и статусы</summary>{% include 'launch_schema.html' with table=row.table %}</details>{% endif %}</div>{% endfor %}</div>
+<details open><summary>Избранное · до четырёх вкладок</summary>
+<div class="options">{% for selected in navslots %}<select name="nav" aria-label="Вкладка {{ forloop.counter }}"><option value="">Без вкладки</option>{% for row in rows %}<option value="{{ row.key }}" {% if selected == row.key %}selected{% endif %}>{{ row.label }}</option>{% endfor %}</select>{% endfor %}</div></details>
+<details><summary>Быстрый доступ на главной</summary><div class="options">{% for row in rows %}<label data-option="{{ row.key }}"><input type="checkbox" name="home" value="{{ row.key }}" {% if row.key in plan.home %}checked{% endif %}>{{ row.label }}</label>{% endfor %}</div></details>
+<button name="action" value="review" class="go">Проверить конфигурацию →</button></section>{% endif %}
+{% endif %}
+</form>
+<form method="post" onsubmit="return confirm('Очистить диалог и выбранные настройки?')">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><button class="simple" name="action" value="reset">Начать заново</button></form>
+{% if space %}<a href="{% url 'workspaces' %}">← Мои CRM</a>{% endif %}</div>
+<script defer src="/static/launch.js?v=360"></script>
+{% endblock %}

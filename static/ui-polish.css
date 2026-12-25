@@ -1,0 +1,109 @@
+:root { --ui-accent: var(--accent); --ui-bottom: env(safe-area-inset-bottom, 0px); }
+body { -webkit-tap-highlight-color: transparent; }
+main { padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + var(--ui-bottom)); }
+.bottom-nav { padding-bottom: max(10px, var(--ui-bottom)); }
+button, .service-add, .client-card, .bottom-nav a { transition: background-color .18s, color .18s, box-shadow .18s; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.panel:not([hidden]) { animation: slotix-enter .22s ease-out; }
+@keyframes slotix-enter { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+[data-panel=settings] form p:has(> input[type=checkbox]) { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #eeeef5; }
+[data-panel=settings] form p:has(> input[type=checkbox]) label { margin:0; }
+[data-panel=settings] input[type=checkbox] { appearance:none; -webkit-appearance:none; width:46px; height:28px; flex:0 0 46px; border:0; border-radius:30px; padding:0; background:#c5c6d1; position:relative; cursor:pointer; transition:background .18s; }
+[data-panel=settings] input[type=checkbox]::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0002; transition:transform .18s; }
+[data-panel=settings] input[type=checkbox]:checked { background:var(--accent, var(--ui-accent)); }
+[data-panel=settings] input[type=checkbox]:checked::after { transform:translateX(18px); }
+.slotix-toast { position:fixed; z-index:1000; bottom:calc(90px + var(--ui-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); padding:12px 18px; border-radius:14px; background:#25233a; color:white; box-shadow:0 6px 24px #0002; font-size:14px; }
+.slotix-toast[hidden] { display:none; }
+.slotix-pending { opacity:.7; cursor:progress; }
+.slotix-pending::after { content:''; display:inline-block; width:12px; height:12px; margin-left:8px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:slotix-spin .7s linear infinite; }
+@keyframes slotix-spin { to { transform:rotate(360deg); } }
+@media(max-width:380px) { main { padding-left:12px; padding-right:12px; } section { padding:16px; } h1 { font-size:26px; } .bottom-nav a { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .panel:not([hidden]), .slotix-pending::after { animation:none; } button, .service-add, .client-card, .bottom-nav a, [data-panel=settings] input[type=checkbox], [data-panel=settings] input[type=checkbox]::after { transition:none; } }
+
+/* v0.13.2 — scoped responsive refinements */
+:root { --ui-top: env(safe-area-inset-top, 0px); }
+.slotix-app main { padding-bottom: calc(32px + var(--ui-bottom)); }
+.slotix-app main:has(.bottom-nav) { padding-bottom: calc(110px + var(--ui-bottom)); }
+.slotix-app .bottom-nav { padding-bottom: calc(12px + var(--ui-bottom)); }
+.slotix-app .bottom-nav a { min-height: 48px; border-radius: 12px; }
+.slotix-app .bottom-nav a[aria-current=page] { background: var(--crm-soft); }
+.slotix-app .tile { min-width: 0; }
+.slotix-app .tile strong { font-size: clamp(20px, 5vw, 30px); overflow-wrap: anywhere; }
+.slotix-app .client-card > * { min-width: 0; overflow-wrap: anywhere; }
+.slotix-app .client-card .client-avatar { min-width: 44px; }
+.slotix-app input, .slotix-app select, .slotix-app textarea { min-width: 0; max-width: 100%; font-size: 16px; }
+.slotix-app select { font: inherit; min-height: 46px; }
+.slotix-app form > button { margin-top: 10px; }
+.slotix-app .booking-days a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--crm-soft); color: var(--accent); text-decoration: none; }
+.slotix-app .analytics-line > * { min-width: 0; overflow-wrap: anywhere; }
+.slotix-app .analytics-line strong { flex-shrink: 1; }
+.slotix-app .analytics-revenue strong { overflow-wrap: anywhere; }
+.slotix-app .analytics-dates label { min-width: 0; }
+.slotix-app .schedule-heading input[type=checkbox] { appearance: none; width: 46px; height: 28px; padding: 0; border: 0; border-radius: 30px; background: #c5c6d1; position: relative; flex: none; cursor: pointer; }
+.slotix-app .schedule-heading input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: white; box-shadow: 0 1px 4px #0002; }
+.slotix-app .schedule-heading input[type=checkbox]:checked { background: var(--accent); }
+.slotix-app .schedule-heading input[type=checkbox]:checked::after { transform: translateX(18px); }
+.slotix-app .schedule-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.slotix-public main, .slotix-platform main { padding-top: max(24px,var(--ui-top)); padding-bottom: calc(24px + var(--ui-bottom)); overflow-wrap: anywhere; }
+.slotix-public header, .slotix-public section, .slotix-platform article, .slotix-platform .metric { border: 1px solid #ececf4; box-shadow: 0 4px 20px #25204a05; border-radius: 20px; }
+.slotix-public header { border-top: 4px solid var(--accent); }
+.slotix-public input:not([type=checkbox]), .slotix-public select { min-width: 0; min-height: 48px; font-size: 16px; }
+.slotix-public .consent { display: flex; align-items: flex-start; gap: 8px; }
+.slotix-public .consent input { flex: none; accent-color: var(--accent); }
+.slotix-platform .metrics { background: transparent; padding: 0; }
+.slotix-platform .metric { margin: 0; min-width: 0; }
+.slotix-platform form[method=get] { display: flex; gap: 8px; }
+.slotix-platform form[method=get] input { flex: 1; min-width: 0; }
+.slotix-platform button { min-height: 44px; }
+.slotix-platform [role=status] { padding: 12px; background: var(--crm-soft); border-radius: 12px; }
+@media(max-width:380px) {
+  .slotix-app .stats { gap: 8px; }
+  .slotix-app .tile { padding: 12px; }
+  .slotix-app .analytics-dates { grid-template-columns: 1fr; }
+  .slotix-platform .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .slotix-platform .metric { padding: 12px; }
+  .slotix-platform .actions button { width: 100%; }
+}
+
+/* v0.13.2 — compact editorial dashboard */
+.slotix-app { background:#f0f1f7; color:#19182b; font-family:system-ui,sans-serif; }
+.slotix-app main { max-width:680px; padding-inline:clamp(14px,4vw,28px); }
+.slotix-app main > header { font-size:22px; letter-spacing:-.8px; margin-bottom:18px; gap:9px; }
+.slotix-app .mark { display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:12px; background:var(--accent); }
+.slotix-app header small { font-size:10px; font-weight:600; color:#77758b; }
+.slotix-app h1 { font-size:clamp(25px,5vw,32px); letter-spacing:-1.2px; line-height:1.15; }
+.slotix-app h2 { font-size:18px; letter-spacing:-.4px; }
+.slotix-app p { font-size:14px; }
+.slotix-app section,.slotix-app .tile,.slotix-app .client-card { border:1px solid #e2e3ee; border-radius:16px; box-shadow:0 2px 5px #25204a06; }
+.slotix-app section { padding:16px; margin-bottom:12px; }
+.slotix-app .hero { position:relative; isolation:isolate; background:linear-gradient(120deg,var(--crm-deep),var(--accent)); border-radius:20px; padding:20px; margin:16px 0; }
+.slotix-app .hero::before { content:''; position:absolute; z-index:-1; right:-35px; top:-55px; width:180px; height:180px; border:26px solid #ffffff12; border-radius:50%; }
+.slotix-app .hero h2 { font-size:24px; }
+.slotix-app .hero p { margin:8px 0 14px; }
+.slotix-app .hero a { display:inline-block; padding:8px 12px; border:1px solid #ffffff40; border-radius:9px; background:#ffffff12; }
+.slotix-app .stats { gap:10px; margin-bottom:14px; }
+.slotix-app .tile { padding:14px; gap:5px; }
+.slotix-app .tile small:first-child { font-weight:600; color:#65647a; }
+.slotix-app .tile strong { font-size:clamp(23px,5vw,32px); letter-spacing:-1px; }
+.slotix-app [data-panel=home] .tile::before { content:'↗'; display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--crm-soft); color:var(--accent); font-weight:800; margin-bottom:3px; }
+.slotix-app [data-panel=home] .tile:nth-child(1)::before { content:'◷'; }
+.slotix-app [data-panel=home] .tile:nth-child(2)::before { content:'◎'; }
+.slotix-app [data-panel=home] .tile:nth-child(3)::before { content:'◇'; }
+.slotix-app [data-panel=home] .tile:nth-child(4) { background:var(--crm-soft); border-color:var(--crm-soft); }
+.slotix-app [data-panel=home] .tile:nth-child(4)::before { content:'₽'; background:var(--accent); color:var(--crm-on,#fff); }
+.slotix-app button,.slotix-app .service-add { border-radius:11px; background:var(--accent); min-height:44px; padding:11px 14px; }
+.slotix-app .service-actions button,.slotix-app button.client-delete { background:#fff0f0; color:#a22; }
+.slotix-app input:not([type=checkbox]),.slotix-app select,.slotix-app textarea { border-color:#dedfeb; border-radius:10px; background:#fafafe; }
+.slotix-app .bottom-nav { width:min(calc(100% - 16px),660px); bottom:max(8px,var(--ui-bottom)); border-radius:18px; padding:6px; box-shadow:0 8px 30px #21184c20; }
+.slotix-app .bottom-nav a { min-height:52px; align-content:center; gap:4px; }
+.slotix-app .bottom-nav a[aria-current=page] { background:var(--accent); color:var(--crm-on,#fff); }
+.slotix-app [data-panel=bookings] > section:not(:first-of-type) { border-left:4px solid var(--accent); padding-left:18px; }
+.slotix-app .booking-days { margin-bottom:10px; }
+.slotix-app [data-panel=bookings] form[method=get] { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+.slotix-app [data-panel=bookings] form[method=get] > button { margin:0; }
+.slotix-app .analytics .analytics-revenue { background:linear-gradient(120deg,var(--crm-deep),var(--accent)); border-radius:20px; }
+.slotix-app .analytics .analytics-bar { background:var(--accent); }
+.slotix-app .client-avatar { border-radius:12px; }
+.slotix-public section,.slotix-platform article,.slotix-platform .metric { border-radius:16px; border-color:#e2e3ee; }
+.slotix-public button,.slotix-platform button { border-radius:11px; }
+@media(max-width:360px) { .slotix-app [data-panel=bookings] form[method=get] { grid-template-columns:1fr; } .slotix-app .tile { padding:10px; } }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+        <title>Slotix</title>
+        <link rel="stylesheet" href="/static/style.css?v=191">
+        <link rel="stylesheet" href="/static/ui-polish.css?v=191">
+        <script defer src="/static/ui-polish.js?v=132"></script>
+        <script src="https://telegram.org/js/telegram-web-app.js">
+        </script>
+    <link rel="stylesheet" href="/static/crm171.css?v=191">
+    <link rel="stylesheet" href="/static/smart-fields.css?v=176">
+<script defer src="/static/smart-fields.js?v=430"></script>
+<link rel="stylesheet" href="/static/date-picker.css?v=177">
+<script defer src="/static/date-picker.js?v=177"></script>
+<link rel="stylesheet" href="/static/theme183.css?v=183">
+<script defer src="/static/theme183.js?v=191"></script>
+<link rel="stylesheet" href="/static/design185.css?v=191">
+<link rel="stylesheet" href="/static/design190.css?v=190">
+<link rel="stylesheet" href="/static/ai-chat.css?v=201">
+<link rel="stylesheet" href="/static/space.css?v=370">
+<script src="/static/space.js?v=430" defer></script>
+<link rel="stylesheet" href="/static/ux43.css?v=430">
+</head>
+    <body id="slotix" class="slotix-app {% if space %}workspace{% endif %}" data-space="{{ space.pk }}" style="--crm-color:{{ crm_theme|default:'#6554E8' }}">
+        {% if space %}{{ control_layout|json_script:"crm-control-layout" }}{% include "shell.html" %}{% endif %}
+        <main id="content">
+            {% if not space %}<header><span class="mark">S</span> Slotix</header>{% endif %}
+            {% if messages %}{% for message in messages %}<p role="alert" {% if message.tags == "success" %}class="sx-success"{% endif %}>{{ message }}</p>{% endfor %}{% endif %}{% block content %}
+            {% endblock %}
+        </main>
+    </body>
+</html>

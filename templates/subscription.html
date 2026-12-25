@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard">
+    <p><a href="/#settings">← Настройки</a></p>
+    <h1>Подписка</h1>
+    <div class="hero">
+        <small>Ваш доступ</small>
+        <h2>{{ business.access_label }}</h2>
+        {% if not business.lifetime %}<p>До {{ business.access_until|date:'d.m.Y H:i' }} (МСК)</p>{% endif %}
+    </div>
+    <section>
+        <h2>Slotix Pro</h2>
+        <h2>499 ₽ / месяц</h2>
+        <p>Неограниченные сотрудники, клиенты и записи.</p>
+        <p>Онлайн-запись, уведомления и аналитика.</p>
+        <p>Онлайн-оплата пока недоступна. Продление назначается администратором.</p>
+    </section>
+    {% if not business.access_active %}
+    <section><h2>Доступ истёк</h2><p>Ваши данные сохранены. Новые записи временно недоступны.</p></section>
+    {% endif %}
+</div>
+{% endblock %}

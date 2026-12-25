@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="/static/analytics.css?v=175">
+<link rel="stylesheet" href="/static/design185.css?v=185">
+<div class="analytics">
+    <a href="/#home">← На главную</a>
+    <h1>Аналитика</h1>
+    <p>{{ business.name|default:'Создайте бизнес для просмотра статистики' }}</p>
+    {% if show_methods40 %}<section><details><summary>Способы оплаты за выбранный период</summary><p>По всей CRM, только платежи с учётом способа оплаты за услуги, продажи, абонементы, ремонт, аренду и выезды. Возвраты вычтены.</p>{% for name,amount in methods40.items %}<p>{{ name }} · {{ amount }} ₽</p>{% empty %}<p>Нет платежей.</p>{% endfor %}</details></section>{% endif %}
+    {% if show_debts40 %}<section><details><summary>Текущая задолженность клиентов · {{ debts40_count }}</summary><p>За всё время по завершённым операциям с привязанным клиентом. Всего: {{ debts40_total|floatformat:2 }} ₽.</p>{% if debts40_count > 50 %}<p>Первые 50 по сумме долга. <a href="/?client_filter=debt#clients">Все клиенты с остатком к оплате →</a></p>{% endif %}{% for person,amount in debts40 %}<p><a href="{% url 'client_detail' person.pk %}">{{ person.name }}</a> · {{ amount }} ₽</p>{% empty %}<p>Нет задолженности.</p>{% endfor %}</details></section>{% endif %}
+    <section class="sx-filters">
+        <form method="get" class="analytics-filters">
+            <label>Источник дохода<select name="source"><option value="all" {% if source == 'all' %}selected{% endif %}>Общие финансы</option>{% if 'sales' in source_keys %}<option value="sales" {% if source == 'sales' %}selected{% endif %}>Продажи товаров</option>{% endif %}{% if 'orders' in source_keys %}<option value="orders" {% if source == 'orders' %}selected{% endif %}>Заказы</option>{% endif %}{% if 'bookings' in source_keys %}<option value="bookings" {% if source == 'bookings' %}selected{% endif %}>Записи</option>{% endif %}{% if 'groups' in source_keys %}<option value="groups" {% if source == 'groups' %}selected{% endif %}>Групповые занятия</option>{% endif %}{% if 'repair' in source_keys %}<option value="repair" {% if source == 'repair' %}selected{% endif %}>Заказ-наряды</option>{% endif %}{% if 'visits' in source_keys %}<option value="visits" {% if source == 'visits' %}selected{% endif %}>Выездные услуги</option>{% endif %}{% if 'rental' in source_keys %}<option value="rental" {% if source == 'rental' %}selected{% endif %}>Аренда</option>{% endif %}{% for key,name in extra_sources %}<option value="{{ key }}" {% if source == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+            {% if contact_filter %}<label>Клиент<select name="client"><option value="">Все клиенты</option>{% for key, name in client_options %}<option value="{{ key }}" {% if client == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+            <label>Статус<select name="status"><option value="all" {% if status == 'all' %}selected{% endif %}>Все</option><option value="done" {% if status == 'done' %}selected{% endif %}>Выполненные</option><option value="active" {% if status == 'active' %}selected{% endif %}>Невыполненные</option><option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Отменённые</option></select></label>
+            <div class="analytics-period" style="flex-wrap:wrap">
+                <button name="period" value="today" class="{% if period == 'today' %}selected{% endif %}">Сегодня</button>
+                <button name="period" value="yesterday" class="{% if period == 'yesterday' %}selected{% endif %}">Вчера</button>
+                <button name="period" value="week" class="{% if period == 'week' %}selected{% endif %}">7 дней</button>
+                <button name="period" value="month" class="{% if period == 'month' %}selected{% endif %}">Месяц</button>
+            </div>
+            <div class="analytics-dates"><label>С<input type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></label><label>По<input type="date" name="end" value="{{ end|date:'Y-m-d' }}" required></label></div>
+            <button name="period" value="{{ period }}">Применить фильтры</button>
+            <button name="period" value="custom">Показать выбранные даты</button>
+            <a href="?">Сбросить фильтры</a>
+        </form>
+        <small>Общие расходы показываются без фильтра клиента и статуса; себестоимость относится к выбранным работам.</small>
+        {% if error %}<p class="errorlist">{{ error }}</p>{% endif %}
+    </section>
+    <div class="analytics-revenue">
+        <small>Фактическая выручка</small>
+        <strong>{{ revenue|floatformat:2 }} ₽</strong>
+        <span>Осталось получить: {{ expected|floatformat:2 }} ₽</span>
+    </div>
+    <section><h2>Прогноз за период</h2><p>Выполнено работ на сумму: <strong>{{ completed_value|floatformat:2 }} ₽</strong></p>{% if "workorders" in adaptive_active or order_revenue or order_debt %}<p>Оплачено по свободным заказам: {{ order_revenue|floatformat:2 }} ₽</p><p>Долг по выполненным заказам: {{ order_debt|floatformat:2 }} ₽</p>{% endif %}<p>Поступления плюс ожидаемые суммы: <strong>{{ forecast_total|floatformat:2 }} ₽</strong></p><p>Себестоимость и прямые затраты: {{ spent|floatformat:2 }} ₽</p><p>Денежные расходы (без повторного учёта зарплаты): {{ cash_expenses|floatformat:2 }} ₽</p>{% if "stockdocs" in adaptive_active or purchase_value or purchase_paid or supplier_debt %}<p>Закупки за период: {{ purchase_value|floatformat:2 }} ₽ · Оплачено поставщикам: {{ purchase_paid|floatformat:2 }} ₽ · Долг поставщикам: {{ supplier_debt|floatformat:2 }} ₽</p><p>Закупки уменьшают денежный остаток; в прибыль их стоимость входит при списании или продаже товара.</p>{% endif %}{% if "payroll" in adaptive_active or payroll_spent %}<p>Выплаты зарплаты: {{ payroll_spent|floatformat:2 }} ₽</p>{% endif %}<p>Поступления минус зарегистрированные денежные расходы: {{ cash_balance|floatformat:2 }} ₽</p><p>Долг по завершённым операциям на конец периода (старые свободные заказы — по текущему балансу): {{ debt|floatformat:2 }} ₽</p>{% if payroll_debt or "payroll" in adaptive_active and payroll_debt != None %}<p>Долг по зарплате на конец периода: {{ payroll_debt|floatformat:2 }} ₽</p>{% endif %}<p>Плановые расходы: {{ planned_expenses|floatformat:2 }} ₽</p><p>{% if filtered %}Результат выбранных работ:{% else %}Результат выполненных работ за вычетом учтённых затрат:{% endif %} {{ profit|floatformat:2 }} ₽</p><p>{% if filtered %}Выбранный прогноз минус общие расходы:{% else %}Прогноз прибыли:{% endif %} <strong>{{ forecast_profit|floatformat:2 }} ₽</strong></p><a href="{% url 'expenses' %}">Управление расходами →</a></section><div class="stats"><div class="tile"><small>Запланировано</small><strong>{{ planned_count }}</strong></div>
+        <div class="tile"><small>Всего записей и заказов</small><strong>{{ total }}</strong></div>
+        <div class="tile"><small>Средний чек</small><strong>{{ average|floatformat:2 }} ₽</strong></div>
+        <div class="tile"><small>Завершено</small><strong>{{ completed }}</strong></div>
+        <div class="tile"><small>Отменено</small><strong>{{ cancelled }}</strong><small>{{ cancel_rate|floatformat:1 }}%</small></div>
+        {% if 'clients' in adaptive_active and 'bookings' in adaptive_active %}<div class="tile"><small>Новые посетители</small><strong>{{ new }}</strong></div>{% endif %}
+        {% if 'clients' in adaptive_active and 'bookings' in adaptive_active %}<div class="tile"><small>Повторные посетители</small><strong>{{ returning }}</strong></div>{% endif %}
+    </div>
+    <section>
+        <h2>Динамика выручки</h2>
+        <div class="analytics-chart">
+            {% for bar in bars %}
+            <div class="analytics-column" title="{{ bar.label }}: факт {{ bar.value }} ₽, план {{ bar.forecast }} ₽">
+                <div class="analytics-track"><div style="height:{{ bar.forecast_height }}%;background:#b9a9ff;width:100%"></div><div class="analytics-bar" style="height:{{ bar.height }}%"></div></div>
+                <small>{{ bar.label }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        <small>Тёмный — факт, светлый — ожидается. По дням или по 7 дней.</small>
+    </section>
+    {% if 'services' in adaptive_active and 'bookings' in adaptive_active %}<section>
+        <h2>Популярные услуги</h2>
+        {% for item in services %}
+        <div class="analytics-line"><span>{{ item.service__name }}<small>{{ item.count }} завершённых записей</small></span><strong>{{ item.revenue|floatformat:2 }} ₽</strong></div>
+        {% empty %}<p>Нет завершённых записей.</p>{% endfor %}
+    </section>{% endif %}
+    {% if 'staff' in adaptive_active and 'bookings' in adaptive_active %}<section>
+        <h2>Выручка сотрудников</h2>
+        {% for item in staff %}
+        <div class="analytics-line"><span>{{ item.staff__name }}<small>{{ item.count }} завершённых записей</small></span><strong>{{ item.revenue|floatformat:2 }} ₽</strong></div>
+        {% empty %}<p>Нет завершённых записей.</p>{% endfor %}
+    </section>{% endif %}
+    <p><small>Выручка включает стоимость завершённых обычных записей и введённую оплату свободных заказов. Оплата свободного заказа относится к дате завершения (или дате заказа, если он не завершён либо дата завершения отсутствует). Отдельные даты платежей пока не хранятся. Отменённые заказы исключены.</small></p>
+</div>
+<p><small>Новые оплаты заказов учитываются по дате их внесения. Для старых заказов без истории платежей дата поступления условная, по дате заказа или завершения.</small></p>
+{% endblock %}

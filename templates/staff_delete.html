@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+    <h1>Удалить сотрудника</h1>
+    <p>{{ staff.name }}</p>
+    {% if blocked %}
+    <p role="alert">У сотрудника есть предстоящие записи. Сначала отмените или перенесите их.</p>
+    {% else %}
+    <p>Сотрудник исчезнет из списка мастеров и онлайн-записи. История посещений и выручка сохранятся.</p>
+    <form method="post">
+        {% include "workspace_csrf.html" %}
+        <input type="hidden" name="action" value="delete_staff">
+        <button type="submit" style="background:#b91c1c;color:white">Удалить сотрудника</button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'staff_edit' staff.pk %}">Назад</a></p>
+</section>
+{% endblock %}

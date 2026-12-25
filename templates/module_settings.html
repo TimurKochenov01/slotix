@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>.crm-config details{background:var(--card,#fff);border:1px solid #dddbea;border-radius:14px;padding:14px!important;margin:10px 0}.crm-config summary{font-weight:700;cursor:pointer}.crm-config .nav-option{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #8883}.crm-config .nav-option label{flex:1;margin:0}.crm-config .nav-option button{width:38px;margin:0;padding:8px}.crm-config input[type=checkbox]{width:auto;accent-color:var(--accent)}.crm-config .preview{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--crm-soft);border-radius:12px}.crm-config .preview span{font-size:12px;padding:6px}.crm-config .save{position:sticky;bottom:8px;z-index:2}</style><section class="crm-config">
+    {% include 'settings_nav.html' with page='modules' %}
+    <h1>Настройки CRM</h1>
+    <details><summary>Управление через Slotix AI</summary>
+    <p>Спросите «Покажи все настройки», «Добавь в боковое меню раздел Доставка» или «Покажи историю настроек». Перед сохранением проверьте список изменений.</p>
+    <a href="{% url 'ai_chat' %}">Открыть чат</a></details>
+<div class="sx-tabs"><button type="button" data-tab="modules">Модули</button><button type="button" data-tab="nav-options">Избранное</button><button type="button" data-tab="home-options">Главная</button></div>
+<form method="post">
+        {% include "workspace_csrf.html" %}
+        <div data-pane="modules"><input id="sx-config-filter" type="search" placeholder="Поиск модуля или функции" aria-label="Поиск модуля или функции"><p id="sx-config-empty" hidden role="status">Модули или функции не найдены.</p><h2>Общие разделы</h2><label><input type="checkbox" name="notify_hour" {% if business.notify_hour %}checked{% endif %}> Напоминания за час</label><label><input type="checkbox" name="notify_day" {% if business.notify_day %}checked{% endif %}> Напоминания за сутки</label>
+        {% for row in core_rows %}
+        <details id="{{ row.key }}" style="padding:12px 0;border-bottom:1px solid #8884">
+            <summary>{{ row.label }}</summary>
+            <label><input type="checkbox" name="modules" value="{{ row.key }}" {% if row.selected %}checked{% endif %}> Включить раздел</label>
+            {% if row.key == 'clients' %}
+            <input type="hidden" name="manual_option" value="1">
+            <label><input type="checkbox" name="manual_clients" {% if manual_clients %}checked{% endif %}> Простой ввод имени без базы</label>
+            <small>Когда раздел включён, используется клиентская база. Если выключить обе галочки, заказы и записи будут без клиента. Старые связи сохранятся.</small>
+            {% endif %}
+            {% include 'module_features.html' %}
+        </details>
+        {% endfor %}
+        <h2>Дополнительные модули</h2>
+        {% for row in rows %}{% if row.ready %}
+        <details id="{{ row.key }}" style="padding:12px 0;border-bottom:1px solid #8884">
+            <summary>{{ row.label }}</summary>
+            <p>{{ row.description }}</p>
+            {% if row.ready %}
+                <small>{% if row.key == "staff" %}Без сотрудников доступна запись на общий календарь.{% else %}{% endif %}</small>
+            {% else %}
+                <small>В разработке</small>
+            {% endif %}
+                <label style="display:flex;align-items:center;gap:10px"><input style="width:auto" type="checkbox" name="modules" value="{{ row.key }}" {% if row.selected %}checked{% endif %} {% if not row.ready %}disabled{% endif %}> Подключить{% if not row.ready %} после реализации{% endif %}</label>
+            {% include 'module_features.html' %}
+        </details>
+        {% endif %}{% endfor %}
+        <details><summary>Выполненные работы</summary><label><input type="checkbox" name="completed_work" {% if business.module_preferences.completed_work %}checked{% endif %}> Включить отчёт о выполненных заказах</label></details></div><div data-pane="nav-options"><h2>Избранное</h2><p>Выберите до четырёх разделов. Они будут первыми в боковом меню и появятся в нижней панели на телефоне. Стрелки меняют порядок.</p><div id="nav-options">{% for key,label,path in nav_choices %}<div class="nav-option"><label><input type="checkbox" name="navigation" value="{{ key }}" {% if key in nav_selected %}checked{% endif %}> <span>{{ label }}</span></label><button type="button" data-move="up" aria-label="Выше">↑</button><button type="button" data-move="down" aria-label="Ниже">↓</button></div>{% endfor %}</div>
+        <p id="nav-count" aria-live="polite"></p><div class="preview" id="nav-preview"></div></div><div data-pane="home-options"><h2>Настройки главной страницы</h2><p>Отметьте нужные разделы, например «Склад». На главной появятся отдельные кнопки для перехода в эти разделы. Лимита нет. Если модуль ещё не подключён, галочка подключит его автоматически.</p>
+        <input type="hidden" name="layout_version" value="2">
+        <div id="home-options">{% for key,label,path in home_choices %}<div class="nav-option"><label><input type="checkbox" name="home_navigation" value="{{ key }}" {% if key in home_selected %}checked{% endif %}> <span>{{ label }}</span></label><button type="button" data-move="up" aria-label="Выше">↑</button><button type="button" data-move="down" aria-label="Ниже">↓</button></div>{% endfor %}</div>
+        <p id="home-count" aria-live="polite"></p>
+        </div><button class="save" type="submit">Сохранить настройки</button>
+    </form>
+</section>
+{{ dependencies|json_script:"crm-deps" }}
+<script>
+    const list=document.getElementById('nav-options');
+    const home = document.getElementById('home-options');
+    const modules = [...document.querySelectorAll('input[name=modules]')];
+    const completed = document.querySelector('input[name=completed_work]');
+    function preview(){
+      const enabled = key => key==='completed_work' ? (completed.checked && !!modules.find(x=>x.value==='workorders')?.checked) : !!modules.find(x=>x.value===key)?.checked;
+      list.querySelectorAll('input').forEach(x=>{if(!enabled(x.value))x.checked=false;});
+      const checked=[...list.querySelectorAll('input:checked')];
+      list.querySelectorAll('input').forEach(x=>x.disabled=!enabled(x.value)||(!x.checked&&checked.length>=4));
+      document.getElementById('nav-count').textContent=checked.length+' из 4 вкладок';
+      const navKeys=new Set(checked.map(x=>x.value));
+      home.querySelectorAll('input').forEach(x=>{const module=modules.find(m=>m.value===x.value);x.disabled=navKeys.has(x.value)||(!module&&x.value!=='completed_work');if(x.disabled)x.checked=false;});
+      document.getElementById('home-count').textContent=home.querySelectorAll('input:checked').length+' разделов на главной';
+      const p=document.getElementById('nav-preview');p.replaceChildren();['Главная',...checked.map(x=>x.parentElement.querySelector('span').textContent),'Ещё'].forEach(t=>{const el=document.createElement('span');el.textContent=t;p.append(el);});
+    }
+    const needs=JSON.parse(document.getElementById('crm-deps').textContent)
+    const info=document.createElement('p')
+    info.setAttribute('role','status')
+    document.querySelector('.sx-tabs').after(info)
+    function activateDependencies(){
+      const added=[]
+      const queue=modules.filter(x=>x.checked).map(x=>x.value)
+      for(const x of document.querySelectorAll('input[name=features]:checked')){
+        if(queue.includes(x.value.split('.')[0]))queue.push(x.value)
+      }
+      if(completed.checked)queue.push('completed_work')
+      for(const key of queue){
+        for(const dep of needs[key]||[]){
+          const candidates=dep.includes('.')?[...document.querySelectorAll('input[name=features]')]:modules
+          const box=candidates.find(x=>x.value===dep)
+          if(box&&!box.checked&&!box.disabled){
+            box.checked=true;queue.push(dep);
+            added.push(box.closest('details').querySelector('summary').textContent+(dep.includes('.')?' — '+box.parentElement.textContent.trim():''))
+          }
+          if(dep.includes('.')){
+            const parent=modules.find(x=>x.value===dep.split('.')[0])
+            if(parent&&!parent.checked){parent.checked=true;queue.push(parent.value);added.push(parent.closest('details').querySelector('summary').textContent)}
+          }
+        }
+      }
+      info.textContent=added.length?'Для выбранных функций также нужны разделы — '+added.join(', '):''
+    }
+    document.querySelectorAll('input[name=features]').forEach(x=>x.addEventListener('change',()=>syncModules(true)))
+    const manual=document.querySelector('input[name=manual_clients]');
+    const directory=modules.find(x=>x.value==='clients');
+    if(manual&&directory){
+      manual.addEventListener('change',()=>{
+        if(manual.checked){
+          directory.checked=false;
+          directory.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+      });
+    }
+    function syncModules(update=false){
+      if(update)activateDependencies()
+      if(manual&&directory?.checked)manual.checked=false;
+      const bookings=modules.find(x=>x.value==='bookings');
+      const online=modules.find(x=>x.value==='online');
+      if(online)online.disabled=false;
+      preview();
+    }
+    modules.forEach(x=>x.addEventListener('change',()=>{if(!x.checked){const h=[...home.querySelectorAll('input')].find(n=>n.value===x.value);if(h)h.checked=false;}syncModules(true);}));
+    completed.addEventListener('change',()=>syncModules(true));
+    list.addEventListener('change',preview);list.addEventListener('click',e=>{const b=e.target.closest('[data-move]');if(!b)return;const row=b.closest('.nav-option');if(b.dataset.move==='up'&&row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);if(b.dataset.move==='down'&&row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);preview();});syncModules();
+    home.addEventListener('change',e=>{const x=e.target;if(x.checked){const module=modules.find(m=>m.value===x.value);if(module)module.checked=true;if(x.value==='completed_work'){completed.checked=true;modules.find(m=>m.value==='workorders').checked=true;}const other=[...list.querySelectorAll('input')].find(n=>n.value===x.value);if(other)other.checked=false;}syncModules(true);});
+    home.addEventListener('click',e=>{const b=e.target.closest('[data-move]');if(!b)return;const row=b.closest('.nav-option');if(b.dataset.move==='up'&&row.previousElementSibling)home.insertBefore(row,row.previousElementSibling);if(b.dataset.move==='down'&&row.nextElementSibling)home.insertBefore(row.nextElementSibling,row);preview();});
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); }
+</script>
+{% endblock %}

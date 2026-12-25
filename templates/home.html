@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard" id="dashboard">
+<div class="panel" data-panel="home">
+{% include "overview.html" %}
+</div>
+    {% if 'bookings' in visible_sections %}{% include 'bookings_panel.html' %}{% endif %}
+    {% if 'clients' in visible_sections %}{% include 'clients_panel.html' %}{% endif %}
+    {% if 'services' in visible_sections %}{% include 'services_panel.html' %}{% endif %}
+    <div class="panel crm-more" data-panel="settings" hidden>
+        <section>
+            <h1>Настройки бизнеса</h1>
+{% include 'settings_nav.html' with page='profile' %}
+            {% if business %}
+            {% if business.online_booking %}<p>Ссылка для клиентов (доступна после включения онлайн-записи):</p>
+            <input id="public-link" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'public_booking' business.slug %}">
+            <button type="button" id="copy-public-link">Копировать ссылку</button>
+            <script>
+                document.getElementById('copy-public-link').addEventListener('click', async function () {
+                    const field = document.getElementById('public-link');
+                    try {
+                        await navigator.clipboard.writeText(field.value);
+                        this.textContent = 'Ссылка скопирована';
+                    } catch (error) {
+                        field.select();
+                        this.textContent = 'Скопируйте выделенную ссылку';
+                    }
+                });
+            </script>{% endif %}
+            {% endif %}
+            <form method="post" action="/#settings">{% include "workspace_csrf.html" %}{{ form.as_p }}<button>Сохранить изменения</button>
+            </form>
+        </section>
+    </div>
+</div>
+<script src="/static/dashboard.js?v=20261207-2" defer>
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+/* Slotix 0.18.5 — shared visual system, no changes to navigation or forms. */
+html {scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#a6adbd #edf0f5}
+.slotix-app {--ink:#182230;--muted:#4b586b;--line:#dce2eb;--surface:#fff;--action:var(--crm-link,var(--accent));background:#f2f4f8;color:var(--ink);font-size:15px;line-height:1.55;scrollbar-color:#a6adbd #edf0f5}
+.slotix-app main {max-width:720px;padding-inline:clamp(14px,4vw,28px)}
+.slotix-app main>header {padding:12px 0 18px;border-bottom:1px solid var(--line);margin-bottom:24px;color:var(--ink)}
+.slotix-app h1,.slotix-app h2,.slotix-app h3 {color:var(--ink);font-weight:750;line-height:1.25;letter-spacing:-.025em}
+.slotix-app h1 {margin:12px 0 16px}.slotix-app h2 {margin-bottom:12px}
+.slotix-app p,.slotix-app small,.slotix-app .eyebrow,.slotix-app label {color:var(--muted)}
+.slotix-app small {font-size:13px;font-weight:500}.slotix-app label {font-weight:650}
+.slotix-app section,.slotix-app .tile,.slotix-app .client-card {background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px #18223008}
+.slotix-app a[href] {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;max-width:100%;padding:10px 14px;border:1px solid color-mix(in srgb,var(--action) 19%,white);border-radius:12px;background:var(--crm-soft);color:var(--action);font-size:14px;font-weight:700;line-height:1.35;text-decoration:none!important;overflow-wrap:anywhere;vertical-align:middle;transition:background-color .18s,color .18s,box-shadow .18s,transform .16s}
+.slotix-app a[href].service-add {display:flex;background:var(--accent);color:var(--crm-on);border-color:transparent;min-height:48px}
+.slotix-app a[href].client-card {display:flex;justify-content:flex-start;background:white;color:var(--ink);padding:16px;min-height:64px}
+.slotix-app a[href].crm-back,.slotix-app a[href].service-link {margin-bottom:14px}
+.slotix-app .crm-more section>p {margin:8px 0}.slotix-app .crm-more section>p>a[href] {display:flex;justify-content:space-between;width:100%;min-height:52px;padding:14px 16px;text-align:left}
+.slotix-app .hero {background:linear-gradient(125deg,var(--crm-deep),var(--action));color:white}.slotix-app .hero h2,.slotix-app .hero p,.slotix-app .hero small {color:white}.slotix-app .hero a[href] {background:white;color:var(--action);border-color:white}
+.slotix-app button {font-weight:700;line-height:1.35;transition:background-color .18s,color .18s,box-shadow .18s,transform .16s}
+.slotix-app button:not(:disabled):active,.slotix-app a[href]:active {transform:scale(.98)}
+.slotix-app a[href].selected,.slotix-app a[href].active,.slotix-app a[href][aria-current=true],.slotix-app .analytics-period button.selected {background:var(--accent)!important;color:var(--crm-on)!important;border-color:transparent}
+.slotix-app .bottom-nav {width:min(calc(100% - 16px),704px);bottom:8px;border:1px solid var(--line);border-radius:20px;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 8px 32px #18223020;gap:3px}
+.slotix-app .bottom-nav a[href] {display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:55px;padding:6px 2px;background:transparent;border:0;color:#4b586b;font-size:clamp(10px,2.6vw,12px);text-align:center;box-shadow:none}
+.slotix-app .bottom-nav a[href][aria-current=page] {background:var(--crm-soft);color:var(--action)}
+.slotix-app .bottom-nav svg {flex:none;width:23px;height:23px}.slotix-app .bottom-nav span {max-width:100%;overflow-wrap:anywhere}
+.slotix-app input:not([type=checkbox]):not([type=radio]):not([type=color]),.slotix-app select,.slotix-app textarea {background:#fff;color:var(--ink);border:1px solid #cbd3df;transition:border-color .18s,box-shadow .18s}
+.slotix-app input::placeholder,.slotix-app textarea::placeholder {color:#687588;opacity:1}
+.slotix-app :is(a,button,input,select,textarea,summary):focus-visible {outline:2px solid var(--action);outline-offset:3px}
+.slotix-app details>summary {cursor:pointer;color:var(--ink);font-weight:700;padding:12px;border-radius:12px;background:#f2f4f8}
+.slotix-app details[open]>summary {background:var(--crm-soft);color:var(--action)}
+.slotix-app .errorlist,.slotix-app .errorlist li {color:#a51c30}.slotix-app .client-delete,.slotix-app button[name=delete] {background:#fff0f0;color:#a51c30}
+.slotix-app .smart-list button[aria-selected=true],.slotix-app .smart-list button:hover,.slotix-app .sx-date-dialog button:not([aria-pressed=true]):not(.sx-date-primary) {color:var(--action)}
+.slotix-app .analytics-revenue {background:linear-gradient(125deg,var(--crm-deep),var(--action));color:#fff}.slotix-app .analytics-revenue small,.slotix-app .analytics-revenue span {color:#fff}
+.slotix-app .theme-swatches button {padding:0;min-height:44px}
+.slotix-app *::-webkit-scrollbar {width:7px;height:7px}.slotix-app *::-webkit-scrollbar-thumb {background:#a6adbd;border-radius:10px}.slotix-app *::-webkit-scrollbar-track {background:transparent}
+@media(hover:hover){.slotix-app a[href]:hover,.slotix-app button:not(:disabled):hover {box-shadow:0 3px 10px #18223016;filter:brightness(.97)}}
+@media(prefers-reduced-motion:no-preference){.slotix-app main>header,.slotix-app main>section,.slotix-app .panel:not([hidden]) {animation:sx185-enter .26s ease-out both}.slotix-app details[open]>:not(summary),.slotix-app .smart-list:not([hidden]),.slotix-app dialog[open] {animation:sx185-reveal .18s ease-out both}@keyframes sx185-enter {from{opacity:.6;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes sx185-reveal {from{opacity:.5;translate:0 4px}to{opacity:1;translate:0 0}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slotix-app *{animation:none!important;transition:none!important}}

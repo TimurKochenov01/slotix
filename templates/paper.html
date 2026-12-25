@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ op.title }}</title>
+<style>body{font:16px/1.6 system-ui;max-width:720px;margin:5% auto;padding:20px;overflow-wrap:anywhere}h1{line-height:1.15}button{padding:12px}@media print{button,a{display:none}}</style>
+<button onclick="window.print()">Печать / сохранить PDF</button> <a href="/operations/{{ op.record_id }}/">Вернуться</a>
+<h1>{{ op.data.paper }} №{{ op.pk }}</h1>{{ op.created|date:'d.m.Y' }} · действует до {{ op.data.day }}<hr>
+<p>Исполнитель — {{ op.data.issuer }}</p><p>Заказчик — {{ op.data.party }}</p>{{ op.data.note|linebreaks }}<h2>Итого {{ op.data.amount }} ₽</h2><hr><p>Исполнитель _________________</p><p>Заказчик _________________</p></html>

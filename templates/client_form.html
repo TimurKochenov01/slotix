@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}<a class="service-link" href="/#clients">← Все клиенты</a>
+<section>
+    <h1>
+        {% if client %}Редактирование{% else %}Новый клиент{% endif %}
+    </h1>
+    <form method="post">{% include "workspace_csrf.html" %}{{ form.as_p }}<button>Сохранить</button>
+    </form>
+</section>
+{% endblock %}

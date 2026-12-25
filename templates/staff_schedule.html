@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .schedule-day {
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 14px;
+    }
+
+    .schedule-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .schedule-heading h3 {
+        margin: 0;
+        font-size: 17px;
+    }
+
+    .schedule-heading input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+    }
+
+    .schedule-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .schedule-grid input {
+        width: 100%;
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #e5e5ed;
+        border-radius: 12px;
+        background: #f8f8fc;
+    }
+
+    .schedule-grid label {
+        display: block;
+        font-size: 12px;
+        color: #85858f;
+        margin-bottom: 6px;
+    }
+
+    .schedule-break {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eeeeF5;
+    }
+
+    .schedule-save {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 17px;
+        background: var(--accent);
+        color:var(--crm-on,#fff);
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+    .schedule-errors {
+        color: #d33;
+        font-size: 13px;
+    }
+</style>
+
+<a href="{% url 'staff_list' %}">
+    ← Сотрудники
+</a>
+
+<h1>Рабочий график</h1>
+
+<p style="color:#85858f;">
+    Настройте расписание сотрудника
+</p>
+
+<div class="schedule-day">
+    <strong>{{ staff.name }}</strong>
+    <p style="color:#85858f;margin-bottom:0;">
+        Индивидуальный график работы
+    </p>
+</div>
+
+<form method="post">
+    {% include "workspace_csrf.html" %}
+
+    {% for label, form in schedule_forms %}
+
+    <div class="schedule-day">
+
+        <div class="schedule-heading">
+            <h3>{{ label }}</h3>
+            {{ form.is_working }}
+        </div>
+
+        <div class="schedule-errors">
+            {{ form.errors }}
+        </div>
+
+        <div class="schedule-hours">
+
+            <div class="schedule-grid">
+                <div>
+                    <label>Начало работы</label>
+                    {{ form.start_time }}
+                </div>
+
+                <div>
+                    <label>Конец работы</label>
+                    {{ form.end_time }}
+                </div>
+            </div>
+
+            <div class="schedule-break">
+                <div class="schedule-grid">
+                    <div>
+                        <label>Начало перерыва</label>
+                        {{ form.break_start }}
+                    </div>
+
+                    <div>
+                        <label>Конец перерыва</label>
+                        {{ form.break_end }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <button type="submit" class="schedule-save">
+        Сохранить график
+    </button>
+
+</form>
+
+<script>
+    document.querySelectorAll('.schedule-day').forEach(card => {
+        const checkbox = card.querySelector(
+            'input[type="checkbox"]'
+        );
+
+        const hours = card.querySelector('.schedule-hours');
+
+        if (!checkbox || !hours) return;
+
+        function update() {
+            hours.style.display = checkbox.checked
+                ? 'block'
+                : 'none';
+        }
+
+        checkbox.addEventListener('change', update);
+        update();
+    });
+</script>
+
+{% endblock %}

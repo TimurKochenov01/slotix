@@ -1,0 +1,31 @@
+from django import forms
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.clickjacking import xframe_options_exempt
+from django.views.decorators.http import require_POST
+from .models import Business, Service
+
+class ServiceForm(forms.ModelForm):
+    class Meta:
+        model = Service
+        fields = ['name', 'description', 'price', 'duration', 'active']
+
+@login_required(login_url='/')
+@xframe_options_exempt
+def edit_service(request, pk=None):
+    business = Business.objects.filter(owner=request.user).first()
+    if not business: return redirect('/#settings')
+    service = get_object_or_404(Service, pk=pk, business=business) if pk is not None else None
+    form = ServiceForm(request.POST if request.method == 'POST' else None, instance=service)
+    if request.method == 'POST' and form.is_valid():
+        obj = form.save(commit=False)
+        obj.business = business
+        obj.save()
+        return redirect('/#services')
+    return render(request, 'service_form.html', {'form': form, 'service': service})
+
+@login_required(login_url='/')
+@require_POST
+def delete_service(request, pk):
+    get_object_or_404(Service, pk=pk, business__owner=request.user).delete()
+    return redirect('/#services')

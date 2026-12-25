@@ -1,0 +1,36 @@
+/* Shared list and form refinements. Preserve per-workspace colors and density. */
+#slotix #content .sx-page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#slotix #content .sx-page-title h1{margin:0}
+#slotix #content .sx-page-title a,#slotix #content .sx-form-actions a{width:auto;flex:0 1 auto}
+#slotix #content .sx-page-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:10px 0 18px;padding:10px 0;color:var(--muted)}
+#slotix .sx-page-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#slotix #content .sx-page-buttons a,#slotix #content .sx-page-buttons span{width:auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:38px;padding:7px 12px;border-radius:10px;font-size:13px;white-space:nowrap;margin:0}
+#slotix #content .sx-page-buttons span{background:var(--soft);color:var(--crm-link);font-weight:650}
+#slotix #content .sx-inline-search{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+#slotix #content .sx-inline-search input:not([type=hidden]){flex:1 1 190px;width:auto;margin:0}
+#slotix #content .sx-inline-search :is(button,a){width:auto;margin:0;flex:0 0 auto;min-height:43px;padding:9px 16px}
+#slotix #content .sx-form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#slotix #content .sx-form-actions button{flex:1 1 200px;width:auto}
+#slotix #content select:not(.smart-native){width:100%;max-width:100%;min-height:43px;font:inherit;text-overflow:ellipsis;padding-right:25px}
+#slotix #content .smart-wrap input[role=combobox]{text-overflow:ellipsis;padding-right:23px}
+#slotix #content .smart-wrap:has(input[id^=smart-select-])::after{content:'⌄';position:absolute;right:10px;top:9px;pointer-events:none;color:var(--muted);font-size:18px}
+#slotix #content .sx-catalog>*{min-width:0;overflow-wrap:anywhere}
+#slotix #content .sx-catalog .client-card>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+#slotix #content .sx-page-summary{font-size:13px}
+#slotix #content .errorlist{color:#a12c43;list-style:none;padding:5px 0;margin:0;font-size:13px}
+#slotix #content [role=alert]{padding:10px 13px;border-radius:9px;background:#fff0f1;color:#a12c43;overflow-wrap:anywhere}
+#slotix #content [role=alert].sx-success{background:#e3f7ef;color:#08664b}
+#slotix #content #sxai .sxai-top{min-width:0}
+#sxai .sxai-brand{min-width:0;flex:1}
+#sxai .sxai-brand small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+#slotix #content .sxai-fields>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #slotix #content .sx-page-nav{align-items:flex-start;flex-direction:column}
+ #slotix #content .sx-inline-search input:not([type=hidden]){flex:1 1 145px}
+ #slotix #content .sx-page-buttons a,#slotix #content .sx-page-buttons span{padding:6px 9px;font-size:12px}
+ #slotix #content .sx-form-actions button{flex-basis:100%}
+ #slotix #content .sxai-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #slotix #content .sxai-top #control-open{white-space:nowrap}
+}
+@media(max-width:350px){#slotix #content .sxai-fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#slotix *{scroll-behavior:auto!important}}

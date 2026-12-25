@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="/static/core40.css">
+<section><a href="/modules/">← Настройки CRM</a><h1>Разделы и поля</h1>
+<form method="get"><select name="section" aria-label="Раздел" onchange="this.form.submit()">{% for k,v in options.items %}<option value="{{ k }}" {% if k == key %}selected{% endif %}>{{ v }}</option>{% endfor %}</select><button>Открыть</button></form></section>
+<section>{% if error %}<p role="alert">{{ error }}</p>{% elif request.GET.saved %}<p role="status">Изменения сохранены</p>{% endif %}
+<form method="post">{% include "workspace_csrf.html" %}<input type="hidden" name="section" value="{{ key }}"><label>Название в меню<input name="title" value="{{ title }}" maxlength="80" required></label>
+{% if fields %}<p>Меньший номер ставит поле выше. Системные поля защищены. Дополнительные поля появятся при включении соответствующих функций.</p>{% endif %}
+{% for f in fields %}<div class="c40-field"><label>{{ f.code }}<input name="label_{{ f.code }}" value="{{ f.name }}" maxlength="80" required></label>
+<label>Порядок<input type="number" min="0" max="999" name="pos_{{ f.code }}" value="{{ forloop.counter }}" required></label>
+{% if not f.fixed %}<label><input type="checkbox" name="show_{{ f.code }}" {% if f.visible %}checked{% endif %}> Видно</label>
+{% if not f.computed %}<label><input type="checkbox" name="need_{{ f.code }}" {% if f.required %}checked{% endif %}> Обязательно</label>{% endif %}{% else %}Системное{% endif %}</div>{% empty %}<p>У этого раздела настраивается название в меню. Остальные параметры доступны в модулях.</p>{% endfor %}
+<button>Сохранить</button></form></section>{% endblock %}

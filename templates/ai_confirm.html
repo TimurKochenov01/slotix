@@ -1,0 +1,2 @@
+{% if pending %}<form method="post" class="sxai-confirm">{% include "workspace_csrf.html" %}<input type="hidden" name="confirm_token" value="{{ confirm_token }}"><strong>{% if activation_pending %}Подключение функций CRM{% else %}Требуется подтверждение{% endif %}</strong><small>Проверьте действие в предыдущем сообщении.</small><div><button name="message" value="Отмена" type="submit">Отмена</button><button name="message" value="Подтверждаю" type="submit">{% if activation_pending %}Подключить и продолжить{% else %}Подтвердить{% endif %}</button></div></form>{% endif %}
+  

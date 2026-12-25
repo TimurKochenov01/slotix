@@ -1,0 +1,4 @@
+<div class="bk-row"><span class="bk-time">{{ b.start|date:'d.m.Y H:i' }} — {{ b.end|date:'H:i' }}</span><span class="bk-status {{ b.status }}">{{ b.get_status_display }}</span></div>
+{% if booking_contact and b.display_client %}<h2>{{ b.display_client }}</h2>{% endif %}
+<p>{{ b.display_service }}{% if staff_enabled and b.staff_id %} · {{ b.staff.name }}{% endif %}</p>
+<strong>{{ b.price }} ₽</strong>

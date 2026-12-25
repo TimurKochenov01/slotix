@@ -1,0 +1,45 @@
+from django import forms
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.clickjacking import xframe_options_exempt
+from django.views.decorators.http import require_POST
+from django.db.models import Q
+from django.utils import timezone
+from .models import Business, Client
+
+class ClientForm(forms.ModelForm):
+    class Meta:
+        model = Client
+        fields = ['name', 'phone', 'telegram', 'notes']
+        widgets = {'notes': forms.Textarea(attrs={'rows': 3}), 'phone': forms.TextInput(attrs={'type':'tel'})}
+
+def client_context(request, business):
+    qs = Client.objects.filter(business=business) if business else Client.objects.none()
+    q = request.GET.get('q', '').strip()[:100]
+    now = timezone.localdate()
+    return {'client_count': qs.count(), 'new_clients': qs.filter(created_at__year=now.year, created_at__month=now.month).count(), 'clients': qs.filter(Q(name__icontains=q)|Q(phone__icontains=q)|Q(telegram__icontains=q)) if q else qs, 'client_query': q}
+
+@login_required(login_url='/')
+@xframe_options_exempt
+def edit_client(request, pk=None):
+    business = Business.objects.filter(owner=request.user).first()
+    if not business: return redirect('/#settings')
+    client = get_object_or_404(Client, pk=pk, business=business) if pk is not None else None
+    form = ClientForm(request.POST if request.method == 'POST' else None, instance=client)
+    if request.method == 'POST' and form.is_valid():
+        obj = form.save(commit=False)
+        obj.business = business
+        obj.save()
+        return redirect('client_detail', pk=obj.pk)
+    return render(request, 'client_form.html', {'form':form, 'client':client})
+
+@login_required(login_url='/')
+@xframe_options_exempt
+def client_detail(request, pk):
+    return render(request, 'client_detail.html', {'client':get_object_or_404(Client, pk=pk, business__owner=request.user)})
+
+@login_required(login_url='/')
+@require_POST
+def delete_client(request, pk):
+    get_object_or_404(Client, pk=pk, business__owner=request.user).delete()
+    return redirect('/#clients')

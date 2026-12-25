@@ -1,0 +1,6 @@
+{% for key,label,form,token,opened in actions %}
+<details {% if opened %}open{% endif %}><summary>{{ label }}</summary><form method="post">{% include "workspace_csrf.html" %}
+<input type="hidden" name="token" value="{{ token }}">{{ form.as_p }}
+{% if key == 'cycle' %}<p>За каждую наступившую дату с начала периода создаётся неоплаченный заказ. Последующие начисления требуют ежедневного запуска slotix_cycles.</p>{% endif %}
+{% if key == 'order' %}<p>Материал списывается с основного склада сразу. Заказ создаётся один раз.</p>{% endif %}
+<button name="action" value="{{ key }}">{{ label }}</button></form></details>{% endfor %}

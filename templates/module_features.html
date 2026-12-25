@@ -1,0 +1,6 @@
+{% for feature in row.features %}{% if feature.ready %}
+<label style="display:flex;align-items:center;gap:10px;padding:5px 0">
+<input style="width:auto" type="checkbox" name="features" value="{{ feature.key }}" {% if feature.selected %}checked{% endif %} {% if not feature.ready %}disabled{% endif %}>
+{{ feature.label }}{% if not feature.ready %} · в разработке{% endif %}
+</label>
+{% endif %}{% endfor %}

@@ -1,0 +1,9 @@
+<section><details {% if bridge_form.initial.mode %}open{% endif %}><summary>Связь с другими разделами</summary>
+<p>Выберите действие и укажите поля карточки. Клиент и сотрудник необязательны. Для цены и количества подходят числа, денежные поля и формулы. Если список пуст, сначала добавьте поле нужного типа.</p>
+<p>Проводка выполняется один раз после подтверждения в карточке. Изменения и импорт строк сами по себе ничего не проводят. Заказ из автоматизации также считается выполненным действием.</p>
+<form method="post" id="bridge-config">{% include "workspace_csrf.html" %}{{ bridge_form.as_p }}<button name="action" value="bridge">Сохранить связь</button></form>
+{{ bridge_modes|json_script:"bridge-modes" }}
+<script>(()=>{const f=document.getElementById('bridge-config'),m=JSON.parse(document.getElementById('bridge-modes').textContent),select=f.elements.mode;
+function refresh(){for(const el of f.querySelectorAll('select:not([name=mode])'))el.closest('p').hidden=!m[select.value][2].split(' ').includes(el.name)}
+select.addEventListener('change',refresh);refresh()})()</script>
+</details></section>

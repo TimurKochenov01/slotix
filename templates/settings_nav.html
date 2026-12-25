@@ -1,0 +1,7 @@
+<nav class="core-nav" aria-label="Настройки CRM">
+<a href="/modules/fields/">Разделы и поля</a><a href="/modules/" {% if page == 'modules' %}aria-current="page"{% endif %}>Модули и меню</a>
+<a href="{% url 'constructor_home' %}" {% if page == 'sections' %}aria-current="page"{% endif %}>Свои разделы</a>
+<a href="{% url 'appearance_settings' %}" {% if page == 'theme' %}aria-current="page"{% endif %}>Оформление</a>
+<a href="/#settings" {% if page == 'profile' %}aria-current="page"{% endif %}>Профиль бизнеса</a>
+<a href="{% url 'workspaces' %}">Мои CRM</a><a href="{% url 'subscription' %}">Подписка</a></nav>
+<style>.core-nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}.core-nav a{font-size:14px;text-decoration:none;border-radius:12px;padding:10px 12px;background:#8881;color:inherit}.core-nav a[aria-current],.core-nav a:hover{background:var(--accent,#6553df);color:white}</style>

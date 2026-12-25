@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}{% if more_info or visit_log %}<section>{% for n,v in more_info %}<p>{{ n }} · {{ v }}</p>{% endfor %}{% if visit_log %}<h2>История записей</h2>{% for x in visit_log %}<p>{{ x.start|date:"d.m.Y H:i" }} · {{ x.display_service }} · {{ x.get_status_display }} · {{ x.price }} ₽</p>{% endfor %}{% endif %}</section>{% endif %}<a class="service-link" href="/#clients">← Все клиенты</a>
+<section><span class="client-avatar">{{ client.name|slice:':1'|upper }}</span>
+    <h1>{{ client.name }}</h1>
+    <p>Телефон: {{ client.phone|default:'Не указан' }}</p>
+    <p>Telegram: {{ client.telegram|default:'Не указан' }}</p>
+    <p>Добавлен: {{ client.created_at|date:'d.m.Y' }}</p>
+    <h2>Заметки</h2>
+    <p>{{ client.notes|default:'Нет заметок'|linebreaksbr }}</p><a class="service-add" href="{% url 'client_edit' client.pk %}">Редактировать</a>
+    <form method="post" action="{% url 'client_delete' client.pk %}" onsubmit="return confirm('Удалить клиента?')">{% include "workspace_csrf.html" %}<button class="client-delete">Удалить клиента</button>
+    </form>
+</section>
+<section><h2>Расчёты с клиентом</h2><p>Получено: {{ account_paid }} ₽ · Долг по выполненным операциям: {{ account_debt }} ₽ · Остаток по запланированным: {{ account_expected }} ₽</p><details><summary>Подробнее по разделам</summary>{% for r in account_rows %}<p><a href="{{ r.href }}">{{ r.kind }} · {{ r.title }}</a> · {{ r.day|date:'d.m.Y' }}<br>Сумма {{ r.price }} ₽ · Оплачено {{ r.paid }} ₽ · Остаток {{ r.debt }} ₽{% if not r.completed %} (в плане){% endif %}</p>{% empty %}<p>Операций нет.</p>{% endfor %}</details></section>
+<section>
+    <h2>История посещений</h2>
+    {% for b in client.bookings.all %}
+    <p>{{ b.start|date:'d.m.Y' }} · {{ b.service.name }} · {{ b.get_status_display }} · {{ b.price }} ₽</p>
+    {% empty %}
+    <p>Записей пока нет.</p>
+    {% endfor %}
+</section>
+<section><h2>Групповые занятия</h2>{% for p in client.groupparticipant_set.all %}<p>{{ p.session.start|date:"d.m.Y H:i" }} · {{ p.session.name }} · {{ p.get_status_display }} · {% if p.subscription %}Абонемент{% elif p.paid_at %}Оплачено{% else %}{{ p.price }} ₽{% endif %}</p>{% empty %}<p>Нет занятий.</p>{% endfor %}</section><section><h2>Заказ-наряды</h2>{% for v in client.vehicle_set.all %}{% for o in v.repairorder_set.all %}<p>{{ v.name }} · {{ o.title }} · {{ o.get_status_display }} · {{ o.total }} ₽</p>{% endfor %}{% endfor %}</section><section><h2>Покупки</h2>{% for r in client.retailreceipt_set.all %}<p>Чек №{{ r.pk }} · {{ r.day }} · {{ r.total }} ₽ · Скидка {{ r.discount_amount }} ₽ · Бонусы {{ r.bonus_used }} ₽ · Сертификат {{ r.gift_used }} ₽ · Долг {{ r.debt }} ₽</p>{% for l in r.lines.all %}<p>{{ l.product.name }} × {{ l.quantity }}</p>{% endfor %}{% endfor %}{% for l in client.retailsale_set.all %}{% if not l.receipt_id %}<p>{{ l.product.name }} × {{ l.quantity }} · {{ l.total }} ₽ {% if l.returned %}Возврат{% endif %}</p>{% endif %}{% endfor %}</section>{% endblock %}

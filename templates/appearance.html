@@ -1,0 +1,13 @@
+<div id="appearance" class="appearance-panel">
+<h2>Основной цвет</h2><p>Выберите основной цвет. Он применяется ко всем разделам этой CRM.</p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<form method="post" action="{% url 'appearance_settings' %}" data-theme-form>{% include "workspace_csrf.html" %}<input type="hidden" name="action" value="appearance">
+<div class="theme-swatches" aria-label="Готовые цвета">
+<button type="button" data-theme-color="#6554E8" style="--swatch:#6554E8" aria-label="Фиолетовый" aria-pressed="false" title="Фиолетовый"></button><button type="button" data-theme-color="#2563EB" style="--swatch:#2563EB" aria-label="Синий" aria-pressed="false" title="Синий"></button><button type="button" data-theme-color="#059669" style="--swatch:#059669" aria-label="Зелёный" aria-pressed="false" title="Зелёный"></button><button type="button" data-theme-color="#DC2626" style="--swatch:#DC2626" aria-label="Красный" aria-pressed="false" title="Красный"></button><button type="button" data-theme-color="#EA580C" style="--swatch:#EA580C" aria-label="Оранжевый" aria-pressed="false" title="Оранжевый"></button><button type="button" data-theme-color="#DB2777" style="--swatch:#DB2777" aria-label="Розовый" aria-pressed="false" title="Розовый"></button><button type="button" data-theme-color="#0891B2" style="--swatch:#0891B2" aria-label="Бирюзовый" aria-pressed="false" title="Бирюзовый"></button><button type="button" data-theme-color="#27272A" style="--swatch:#27272A" aria-label="Графитовый" aria-pressed="false" title="Графитовый"></button></div><label class="theme-custom">Свой цвет <input type="color" name="color" value="{{ crm_theme }}" required></label>
+<div class="theme-preview"><small>Предпросмотр</small><strong>Ваше рабочее пространство</strong><span>Создать заказ</span></div>
+<button type="submit">Сохранить оформление</button><button type="button" class="theme-reset" data-theme-color="#6554E8">Вернуть стандартный цвет</button></form></div><section class="sx-layout"><h2>На этом устройстве</h2>
+<label>Фон<select data-pref="canvas"><option value="gray">Светлый</option><option value="warm">Тёплый</option><option value="tint">В тон основного цвета</option></select></label>
+<label>Плотность<select data-pref="density"><option value="normal">Обычная</option><option value="compact">Компактная</option></select></label>
+<label>Углы карточек<select data-pref="shape"><option value="round">Скруглённые</option><option value="square">Строгие</option></select></label>
+<label>Нижняя панель на телефоне<select data-pref="dock"><option value="on">Показывать</option><option value="off">Скрыть</option></select></label>
+<small id="sx-saved">Настройки сохраняются автоматически в браузере для этой CRM.</small></section>

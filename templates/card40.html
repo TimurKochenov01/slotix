@@ -1,0 +1,13 @@
+<article class="c40-card" {% if w.mode == 'board' and business.access_active %}draggable="true"{% endif %}>
+<div><a class="c40-title" href="{% url 'custom_record' section.nav_key card.r.pk %}">{{ card.r.title }}</a>{% if w.mode != 'board' %}<small>{{ card.stage }}</small>{% endif %}{% if card.r.due %}<small {% if card.late %}class="c40-late"{% endif %}>До {{ card.r.due|date:'d.m.Y' }}</small>{% endif %}</div>
+<div>{% if card.primary %}<small>{{ w.focus }}</small>{{ card.primary }}{% endif %}</div>
+<div>{% if card.value %}<small>{{ w.metric }}</small><strong>{{ card.value }}</strong>{% endif %}</div>
+<div class="c40-actions">{% if business.access_active %}
+<form method="post">{% include "workspace_csrf.html" %}<input type="hidden" name="pk" value="{{ card.r.pk }}"><input type="hidden" name="action" value="status"><input type="hidden" name="previous" value="{{ card.r.status_id|default:'' }}">
+<select name="status" aria-label="Этап {{ card.r.title }}" required><option value="">Этап…</option>{% for st in statuses %}<option value="{{ st.pk }}" {% if st.pk == card.r.status_id %}selected{% endif %}>{{ st.name }}</option>{% endfor %}</select><button aria-label="Сохранить этап">✓</button></form>{% endif %}
+<a href="{% if w.kind == 'production_plan' %}{% url 'custom_record' section.nav_key card.r.pk %}{% else %}{% url 'operations' card.r.pk %}{% endif %}">{{ w.operation }} ↗</a>
+{% if w.kind == 'leads' and 'bookings' in primary %}<a href="{% url 'booking_new' %}?lead={{ card.r.pk }}">Записать клиента</a>{% endif %}
+{% if card.order_id and 'workorders' in primary %}<a href="{% url 'workorder_edit' card.order_id %}">Заказ №{{ card.order_id }}</a>{% endif %}
+</div>
+{% if card.details %}<dl>{% for name,v in card.details %}<div><dt>{{ name }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
+</article>

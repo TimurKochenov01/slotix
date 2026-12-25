@@ -1,0 +1,4 @@
+<div class="schema">{% for f in table.fields %}<span>{{ f.name }}{% if f.expression %} = {{ f.expression }}{% endif %}{% if f.options %} · {{ f.options|join:', ' }}{% endif %}{% if f.relation %} → {{ f.relation }}{% endif %}</span>{% endfor %}
+<small>{% for s in table.statuses %}{% if s.name %}{{ s.name }}{% else %}{{ s }}{% endif %}{% if not forloop.last %} → {% endif %}{% endfor %}</small>
+{% if table.task %}<p>При добавлении записи создать задачу «{{ table.task }}».</p>{% endif %}
+{% if table.metric %}<small>На главной · {% if table.metric == 'count' %}количество записей{% else %}сумма поля {{ table.metric }}{% endif %}</small>{% endif %}</div>

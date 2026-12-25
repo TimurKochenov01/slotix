@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Slotix — управление платформой</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f5f5fa; color: #25233a; font: 16px system-ui, sans-serif; }
+        main { max-width: 1100px; margin: auto; padding: 24px; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        a { color: #6554e8; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 24px 0; }
+        .metric, article { background: white; border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+        .metric strong { display: block; font-size: 28px; color: #6554e8; }
+        .muted { color: #68677b; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        button { background: #6554e8; color: white; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; font: inherit; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 8px; max-width: 100%; font: inherit; }
+        h2 { margin-top: 0; }
+    </style>
+    <link rel="stylesheet" href="{% static 'ui-polish.css' %}?v=132">
+    <script defer src="{% static 'ui-polish.js' %}?v=132"></script>
+</head>
+<body class="slotix-platform">
+<main>
+    <header><h1>Slotix · Управление</h1><a href="{% url 'admin:index' %}">Django Admin</a></header>
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    <section class="metrics">
+        <div class="metric">Бизнесы<strong>{{ total }}</strong></div>
+        <div class="metric">Активный доступ<strong>{{ active }}</strong></div>
+        <div class="metric">Доступ истёк<strong>{{ expired }}</strong></div>
+        <div class="metric">Платный срок<strong>{{ paid }}</strong></div>
+        <div class="metric">Клиенты<strong>{{ clients }}</strong></div>
+        <div class="metric">Сотрудники<strong>{{ staff_count }}</strong></div>
+        <div class="metric">Записи<strong>{{ bookings }}</strong></div>
+    </section>
+    <form method="get">
+        <input name="q" value="{{ query }}" placeholder="Название, slug или владелец" aria-label="Поиск бизнеса">
+        <button>Найти</button>
+    </form>
+    <h2 style="margin-top:24px">Зарегистрированные бизнесы</h2>
+    {% for business in businesses %}
+        <article>
+            <h2>{{ business.name }}</h2>
+            <p class="muted">{{ business.owner.username }} · {{ business.slug }}</p>
+            <p><strong>{{ business.access_label }}</strong></p>
+            <p>Пробный период до: {{ business.trial_until|date:"d.m.Y H:i" }}<br>
+                Подписка до: {{ business.paid_until|date:"d.m.Y H:i"|default:"—" }}</p>
+            <form method="post" class="actions">
+                {% csrf_token %}
+                <input type="hidden" name="business_id" value="{{ business.pk }}">
+                <button name="action" value="extend">+30 дней подписки</button>
+                <button name="action" value="trial">+14 дней пробного периода</button>
+                {% if business.lifetime %}
+                    <button name="action" value="lifetime_off">Отключить бессрочный доступ</button>
+                {% else %}
+                    <button name="action" value="lifetime_on">Бессрочный доступ</button>
+                {% endif %}
+            </form>
+        </article>
+    {% empty %}<p>Бизнесы не найдены.</p>{% endfor %}
+</main>
+</body>
+</html>

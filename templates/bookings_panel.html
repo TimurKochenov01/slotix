@@ -1,0 +1,53 @@
+<div class="panel bookings-redesign" data-panel="bookings" hidden>
+<style>
+.bookings-redesign .bk-head,.bookings-redesign .bk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bookings-redesign .bk-head h1{margin:0}.bookings-redesign a{text-decoration:none}
+.bookings-redesign .bk-icon{display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--crm-soft);color:var(--accent);border-radius:12px;font-weight:700}
+.bookings-redesign .bk-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#eae8f3;padding:4px;border-radius:13px}
+.bookings-redesign .bk-periods a{display:grid;place-items:center;min-height:44px;padding:5px 2px;text-align:center;font-size:12px;font-weight:700;color:#625e75;border-radius:10px}
+.bookings-redesign .bk-periods a[aria-current]{background:var(--accent);color:var(--crm-on,#fff);box-shadow:0 2px 6px var(--crm-shadow)}
+.bookings-redesign .bk-date{margin:14px 0;font-size:14px;text-align:center}.bookings-redesign summary{cursor:pointer;font-weight:650;padding:12px 0;min-height:44px;color:var(--accent)}
+.slotix-app .bookings-redesign form[method=get]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.bookings-redesign .bk-wide{grid-column:1/-1}.bookings-redesign label{font-size:13px;margin:0}.bookings-redesign input,.bookings-redesign select{min-width:0;font-size:14px;margin-top:5px}
+.slotix-app .bookings-redesign > section.bk-card{border-left:1px solid #e2e3ee;padding:16px}.bookings-redesign .bk-card h2{margin:12px 0 4px}.bookings-redesign .bk-card p{margin:4px 0 12px;font-size:14px}.bookings-redesign .bk-time{color:var(--accent);font-size:13px;font-weight:700}.bookings-redesign .bk-status{font-size:11px;padding:5px 8px;border-radius:8px;background:#fff0d6;color:#855500}.bookings-redesign .bk-status.done{background:#e3f5e9;color:#237547}.bookings-redesign .bk-status.cancelled{background:#f2edf0;color:#85505a}
+.bookings-redesign .bk-actions{display:flex;gap:8px;margin-top:14px;align-items:center}.bookings-redesign .bk-edit,.slotix-app .bookings-redesign .bk-done{flex:1;min-width:0;min-height:44px;display:grid;place-items:center;border-radius:11px;padding:8px;font-size:13px;font-weight:700;text-align:center;background:var(--crm-soft);color:var(--accent);margin:0}.slotix-app .bookings-redesign .bk-done{background:#e3f5e9;color:#237547}.bookings-redesign .bk-extra summary{list-style:none;text-align:center;padding:10px;background:#f0eef5;border-radius:11px}.bookings-redesign .bk-extra summary::-webkit-details-marker{display:none}.slotix-app .bookings-redesign .bk-extra button{background:#fff0f0;color:#a52d40;margin:6px 0 0;font-size:13px}.bookings-redesign .bk-extra[open]{margin-top:8px}.bookings-redesign .bk-list{animation:bk-enter .25s ease-out}@keyframes bk-enter{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.bookings-redesign .bk-list{animation:none}}
+</style>
+<div class="bk-head"><h1>{{ industry.bookings }}</h1><a class="bk-icon" href="{% url 'module_settings' %}#bookings" aria-label="Настройки раздела">⚙</a></div>
+<a class="service-add" href="{% url 'booking_new' %}">+ {{ industry.new_booking }}</a>
+<section>
+{% now "Y-m-d" as booking_today %}
+<div class="bk-periods" aria-label="Период записей">
+<a href="/?booking_period=day#bookings" {% if booking_period == 'day' and booking_start|date:'Y-m-d' == booking_today %}aria-current="true"{% endif %}>Сегодня</a>
+<a href="/?booking_period=tomorrow#bookings" {% if booking_period == 'tomorrow' %}aria-current="true"{% endif %}>Завтра</a>
+<a href="/?booking_period=week#bookings" {% if booking_period == 'week' %}aria-current="true"{% endif %}>7 дней</a>
+<a href="/?booking_period=month#bookings" {% if booking_period == 'month' %}aria-current="true"{% endif %}>30 дней</a>
+</div>
+<div class="bk-row bk-date"><a class="bk-icon" href="/?day={{ prev_day|date:'Y-m-d' }}#bookings" aria-label="Предыдущий день">‹</a><strong>{{ booking_start|date:'d.m.Y' }}{% if booking_start != booking_end %} — {{ booking_end|date:'d.m.Y' }}{% endif %}</strong><a class="bk-icon" href="/?day={{ next_day|date:'Y-m-d' }}#bookings" aria-label="Следующий день">›</a></div>
+<div class="analytics-period" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0"><a href="/?filter_status=&amp;booking_period=custom&amp;booking_start={{ booking_start|date:'Y-m-d' }}&amp;booking_end={{ booking_end|date:'Y-m-d' }}&amp;filter_staff={{ filter_staff|urlencode }}&amp;filter_service={{ filter_service|urlencode }}&amp;booking_q={{ booking_q|urlencode }}#bookings" {% if filter_status == '' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if filter_status == '' %}background:var(--accent);color:white;{% endif %}">Все</a><a href="/?filter_status=planned&amp;booking_period=custom&amp;booking_start={{ booking_start|date:'Y-m-d' }}&amp;booking_end={{ booking_end|date:'Y-m-d' }}&amp;filter_staff={{ filter_staff|urlencode }}&amp;filter_service={{ filter_service|urlencode }}&amp;booking_q={{ booking_q|urlencode }}#bookings" {% if filter_status == 'planned' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if filter_status == 'planned' %}background:var(--accent);color:white;{% endif %}">Ожидаемые</a><a href="/?filter_status=done&amp;booking_period=custom&amp;booking_start={{ booking_start|date:'Y-m-d' }}&amp;booking_end={{ booking_end|date:'Y-m-d' }}&amp;filter_staff={{ filter_staff|urlencode }}&amp;filter_service={{ filter_service|urlencode }}&amp;booking_q={{ booking_q|urlencode }}#bookings" {% if filter_status == 'done' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if filter_status == 'done' %}background:var(--accent);color:white;{% endif %}">Завершённые</a><a href="/?filter_status=cancelled&amp;booking_period=custom&amp;booking_start={{ booking_start|date:'Y-m-d' }}&amp;booking_end={{ booking_end|date:'Y-m-d' }}&amp;filter_staff={{ filter_staff|urlencode }}&amp;filter_service={{ filter_service|urlencode }}&amp;booking_q={{ booking_q|urlencode }}#bookings" {% if filter_status == 'cancelled' %}class="selected" aria-current="true"{% endif %} style="padding:8px;border-radius:9px;{% if filter_status == 'cancelled' %}background:var(--accent);color:white;{% endif %}">Отменённые</a></div><details {% if booking_period == 'custom' or filter_staff or filter_service or filter_status or booking_q or booking_error %}open{% endif %}>
+<summary>Фильтры и свой период{% if filter_staff or filter_service or filter_status or booking_q %} · активны{% endif %}</summary>
+<form method="get" action="/#bookings">
+<input type="hidden" name="booking_period" value="custom">
+<label>С<input type="date" name="booking_start" value="{{ booking_start|date:'Y-m-d' }}" required></label>
+<label>По<input type="date" name="booking_end" value="{{ booking_end|date:'Y-m-d' }}" required></label>
+{% if staff_enabled %}<label>{{ industry.staff_one }}<select name="filter_staff"><option value="">Все</option>{% for s in filter_staff_list %}<option value="{{ s.pk }}" {% if filter_staff == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>{% endif %}
+{% if services_enabled %}<label>{{ industry.service_one }}<select name="filter_service"><option value="">Все</option>{% for s in filter_service_list %}<option value="{{ s.pk }}" {% if filter_service == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>{% endif %}
+<label class="bk-wide">Статус<select name="filter_status"><option value="">Все</option><option value="planned" {% if filter_status == 'planned' %}selected{% endif %}>Ожидается</option><option value="done" {% if filter_status == 'done' %}selected{% endif %}>Завершена</option><option value="cancelled" {% if filter_status == 'cancelled' %}selected{% endif %}>Отменена</option></select></label>
+{% if booking_contact %}<label class="bk-wide">Поиск<input name="booking_q" value="{{ booking_q }}" placeholder="Имя или телефон"></label>{% endif %}
+<button class="bk-wide">Показать</button><a class="bk-wide" href="/#bookings">Сбросить фильтры</a>
+</form></details>
+{% if booking_error %}<p role="alert">{{ booking_error }}</p>{% endif %}
+{% if staff_enabled %}<a href="{% url 'staff_list' %}">{{ industry.staff }} →</a>{% endif %}
+</section>
+<div class="bk-list">
+{% for b in bookings %}
+<section class="bk-card">
+{% include 'booking_item.html' %}
+{% if b.received %}<p>Получено {{ b.received }} ₽ · осталось {{ b.to_pay }} ₽</p>{% endif %}
+{% if b.can_pay and business.access_active %}<details><summary>{% if b.status == 'planned' %}Внести аванс{% else %}Принять оплату{% endif %}{% if b.advance_due %} · к предоплате {{ b.advance_due }} ₽{% endif %}</summary>
+<form method="post" action="{% url 'booking_action' b.pk %}">{% include "workspace_csrf.html" %}<input type="hidden" name="token" value="{{ b.pay_token }}"><input type="number" name="amount" step="0.01" min="0.01" max="{{ b.to_pay|stringformat:'.2f' }}" required placeholder="Сумма, ₽"><select name="method"><option value="cash">Наличные</option><option value="card">Карта</option><option value="transfer">Перевод</option></select><button name="action" value="payment">Записать платёж</button></form></details>{% endif %}
+<form method="post" action="{% url 'booking_action' b.pk %}">{% include "workspace_csrf.html" %}
+<div class="bk-actions"><a class="bk-edit" href="{% url 'booking_edit' b.pk %}">Изменить</a>{% if b.status == 'planned' %}<button class="bk-done" name="action" value="done">Завершить</button>{% endif %}</div>
+<details class="bk-extra"><summary>Ещё действия</summary>{% if b.status == 'planned' %}<button name="action" value="cancel" onclick="return confirm('Отменить запись?')">Отменить</button>{% endif %}<button name="action" value="delete" onclick="return confirm('Удалить запись навсегда?')">Удалить</button></details>
+</form></section>
+{% empty %}<section>За выбранный период ничего нет.</section>{% endfor %}
+</div>{% include "list_pages.html" with pager=booking_pager %}</div>

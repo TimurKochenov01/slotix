@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if booking_form %}
+<style>
+.slotix-app .bf{--bf-accent:var(--accent);display:grid;gap:14px;min-width:0}.bf .bf-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--bf-accent);text-decoration:none;font-weight:650}.bf h1{margin:0;font-size:clamp(24px,6vw,32px);letter-spacing:-.7px}.bf .bf-intro{margin:5px 0 0;color:#777482;font-size:14px}.slotix-app .bf form{display:grid;gap:12px;min-width:0}.slotix-app .bf section{margin:0;padding:16px;border:1px solid #e2e3ee;border-radius:18px;background:white;box-shadow:none;min-width:0}.bf .bf-heading{display:flex;align-items:center;gap:10px;margin-bottom:15px}.bf .bf-num{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--crm-soft);color:var(--bf-accent);font-weight:750;font-size:13px;flex:none}.bf h2{font-size:16px;margin:0}.bf .bf-field{margin:0 0 14px;min-width:0}.bf .bf-field:last-child{margin-bottom:0}.slotix-app .bf label{display:block;margin:0 0 6px;font-size:13px;font-weight:650;color:#514e64}.slotix-app .bf input,.slotix-app .bf select{box-sizing:border-box;width:100%;min-height:48px;margin:0;border:1px solid #e0dfea;border-radius:12px;background:#f8f7fb;padding:10px 12px;color:#242238;font-size:16px}.bf .bf-help{font-size:12px;color:#777482;margin:6px 0 0}.bf .errorlist{margin:6px 0;padding:8px 12px 8px 25px;background:#fff0f0;color:#a52d40;border-radius:10px;font-size:13px}.bf #slot-picker{border-top:1px solid #efedf5;padding-top:14px;margin-top:14px}.bf #slot-message{font-size:13px;color:#777482;margin:10px 0}.slotix-app .bf #slot-list button{margin:0;min-height:44px;border-radius:10px;font-size:14px}.bf .bf-footer{position:sticky;bottom:0;z-index:5;background:#f0f1f7f5;padding:10px 0 max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}.slotix-app .bf .bf-save{margin:0;width:100%;min-height:50px;border-radius:13px;background:var(--bf-accent);color:white;font-weight:700}.bf .bf-cancel{text-align:center;display:block;padding:10px;color:#625e75;text-decoration:none;font-size:14px}.bf .bf-save:disabled{opacity:.55}.bf{animation:bf-in .2s ease-out}@keyframes bf-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.bf{animation:none}}
+</style>
+<div class="bf">
+<div><a class="bf-back" href="{{ back }}">‹ Назад к списку</a><h1>{% if booking_pk %}Редактирование{% else %}{{ industry.new_booking|default:'Новая запись' }}{% endif %}</h1><p class="bf-intro">Укажите услугу и удобное время.</p></div>
+<form method="post">
+{% include "workspace_csrf.html" %}{{ form.non_field_errors }}{% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+<section><div class="bf-heading"><span class="bf-num">01</span><h2>{% if form.contact %}Клиент и услуга{% else %}Услуга{% endif %}</h2></div>
+{% if form.contact %}<div class="bf-field" hidden>{{ form.client }}{{ form.client.errors }}</div>
+<div class="bf-field"><label for="id_new_client_name">{{ form.new_client_name.label }}</label>{{ form.new_client_name }}{{ form.new_client_name.errors }}<p class="bf-help">Введите имя клиента. Если клиентская база включена, доступны подсказки.</p></div>
+<div class="bf-field" id="new-client-fields">{{ form.new_client_phone.label_tag }}{{ form.new_client_phone }}{{ form.new_client_phone.errors }}</div>{% endif %}
+{% if form.service %}<div class="bf-field">{{ form.service.label_tag }}{{ form.service }}{{ form.service.errors }}</div>{% else %}{% for field in form.visible_fields %}{% if field.name == "manual_service" or field.name == "manual_duration" or field.name == "manual_price" %}<div class="bf-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}{% endif %}
+{% if form.staff %}<div class="bf-field">{{ form.staff.label_tag }}{{ form.staff }}{{ form.staff.errors }}</div>{% endif %}
+</section>
+<section><div class="bf-heading"><span class="bf-num">02</span><h2>Дата и время</h2></div>
+<div class="bf-field">{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div>{% if form.service and form.manual_price %}<div class="bf-field">{{ form.manual_price.label_tag }}{{ form.manual_price }}{{ form.manual_price.errors }}</div>{% endif %}{% if form.buffer_minutes %}<div class="bf-field">{{ form.buffer_minutes.label_tag }}{{ form.buffer_minutes }}{{ form.buffer_minutes.errors }}</div>{% endif %}
+{% if show_slots %}<div id="slot-picker" data-url="{% url 'available_slots' %}" data-booking="{{ booking_pk }}">
+<label for="slot-day">Поиск свободного времени</label><input type="date" id="slot-day"><p id="slot-message" aria-live="polite">Выберите параметры и дату.</p><div id="slot-list" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div></div>{% endif %}
+</section>
+<section><div class="bf-heading"><span class="bf-num">03</span><h2>Статус</h2></div><div class="bf-field">{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</div></section>
+<div class="bf-footer"><button type="submit" class="bf-save">{% if booking_pk %}Сохранить изменения{% else %}{{ industry.new_booking|default:'Создать запись' }}{% endif %}</button><a class="bf-cancel" href="{{ back }}">Вернуться без сохранения</a></div>
+</form>{% if show_slots %}<script src="/static/slots.js?v=191" defer></script>{% endif %}</div>
+{% else %}
+
+<a href="{{ back }}">← Назад</a>
+<section>
+    <h1>{% if booking_form %}{{ industry.bookings }}{% else %}{{ industry.staff_one }}{% endif %}</h1>
+    <form method="post">
+        {% include "workspace_csrf.html" %}
+        {{ form.as_p }}
+        <button>Сохранить</button>
+    </form>
+    {% if staff_obj %}
+    <a href="?action=delete_staff" style="display:block;margin-top:18px;color:#b91c1c;font-weight:600">Удалить сотрудника</a>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

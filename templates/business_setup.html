@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.slotix-app main:has(.onboard){max-width:560px;padding:20px 18px 32px;}
+.slotix-app main:has(.onboard)>header{margin-bottom:28px;}
+.slotix-app .onboard{background:transparent;border:0;box-shadow:none;padding:0;margin:0;color:#211d35;}
+.onboard [hidden]{display:none!important;}
+.onboard .kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase;}
+.onboard h1{font-size:clamp(26px,7vw,34px);line-height:1.17;letter-spacing:-.8px;margin:12px 0;}
+.onboard .intro{font-size:14px;color:#777382;margin:0 0 24px;}
+.onboard .choice{position:relative;display:flex;align-items:center;gap:13px;padding:16px;background:#fff;border:1.5px solid #e4e1ef;border-radius:17px;margin:0 0 10px;cursor:pointer;min-height:68px;transition:border-color .18s,background .18s;}
+.onboard .choice:has(input:checked){border-color:var(--accent);background:var(--crm-soft);}
+.onboard .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px;}
+.onboard .choice input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;padding:0;}
+.onboard .choice::after{content:'';width:20px;height:20px;border:2px solid #d1ccdf;border-radius:50%;margin-left:auto;flex:none;}
+.onboard .choice:has(input:checked)::after{border:6px solid var(--accent);background:white;}
+.onboard .choice strong,.onboard .choice small{display:block;}
+.onboard .choice small{font-size:12px;font-weight:400;margin-top:4px;line-height:1.4;}
+.onboard .choice-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;background:var(--crm-soft);border-radius:13px;font-size:23px;color:var(--accent);}
+.onboard .field-card{background:white;border:1px solid #e4e1ef;border-radius:17px;padding:17px;margin:14px 0;min-width:0;}
+.onboard .field-card p{margin:10px 0;}
+.onboard .field-card p:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.onboard input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent);}
+.slotix-app .onboard .primary{background:var(--accent);color:var(--crm-on,#fff);min-height:54px;border-radius:15px;}
+.slotix-app .onboard .secondary{background:white;color:var(--accent);border:1px solid #ded9ef;min-height:54px;border-radius:15px;}
+.onboard .actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:24px;}
+.onboard .actions button:disabled{opacity:.4;cursor:default;}
+.onboard .meter{height:6px;background:#e4e0f0;border-radius:20px;overflow:hidden;margin:10px 0 28px;}
+.onboard .meter span{display:block;height:100%;background:var(--accent);border-radius:20px;transition:width .25s;}
+.onboard fieldset.question{border:0;padding:0;margin:0;min-width:0;animation:onboard-in .23s ease-out;}
+.onboard fieldset legend{font-size:clamp(24px,6.5vw,32px);line-height:1.2;font-weight:750;letter-spacing:-.5px;padding:0;margin:0 0 25px;width:100%;}
+.onboard #review p{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:0;padding:12px 0;border-bottom:1px solid #eeedf4;}
+.onboard #review p:last-child{border:0;}.onboard #review b{color:var(--accent);flex:none;}
+.onboard .return{display:block;text-align:center;margin-top:18px;color:var(--accent);text-decoration:none;font-size:14px;}
+@keyframes onboard-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.onboard *{animation:none!important;transition:none!important;}}
+</style>
+<section class="onboard">
+<div class="kicker">Slotix · Конструктор</div><h1>Соберите свою CRM</h1>
+<p class="intro">Ответьте на вопросы и получите CRM, настроенную под вашу работу. Все параметры можно изменить позже.</p>
+<div class="field-card"><p>✓ Только нужные функции</p><p>✓ Персональное меню</p><p>✓ Настройки в любое время</p></div>
+<form method="post">{% csrf_token %}{{ form.errors }}
+<label for="activity">Чем вы занимаетесь?</label><input id="activity" name="activity" maxlength="100" required placeholder="Например, дизайн или аренда" value="{{ form.activity.value|default_if_none:'' }}">
+<label for="setup-name">Название CRM</label><input id="setup-name" name="name" maxlength="100" required value="{{ form.name.value|default_if_none:'' }}">
+<button class="primary" type="submit">Собрать мою CRM</button>
+</form><p><a class="return" href="{% url 'workspaces' %}">← Мои CRM</a></p></section>
+{% endblock %}

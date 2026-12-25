@@ -1,0 +1,7 @@
+{% if pager.count %}<nav class="sx-page-nav" aria-label="Страницы списка">
+<span class="sx-page-summary">Показано {{ pager.start }}–{{ pager.end }} из {{ pager.count }}</span>
+{% if pager.pages > 1 %}<div class="sx-page-buttons">
+{% if pager.first %}<a href="{{ pager.first }}" aria-label="Первая страница">«</a><a href="{{ pager.previous }}" rel="prev" aria-label="Предыдущая страница">‹ Назад</a>{% endif %}
+<span aria-current="page">{{ pager.number }} / {{ pager.pages }}</span>
+{% if pager.next %}<a href="{{ pager.next }}" rel="next" aria-label="Следующая страница">Далее ›</a><a href="{{ pager.last }}" aria-label="Последняя страница">»</a>{% endif %}
+</div>{% endif %}</nav>{% endif %}

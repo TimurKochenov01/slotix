@@ -1,0 +1,10 @@
+<button class="sx-shade" hidden aria-label="Закрыть меню"></button>
+<aside id="sx-side" aria-label="Разделы CRM">
+<div class="sx-brand"><a href="/#home"><b>S</b>Slotix</a><button type="button" aria-label="Закрыть меню" data-close>×</button></div>
+<a class="sx-space" href="{% url 'workspaces' %}"><b>{{ space.name|first|upper }}</b><span>{{ space.name }}</span>⌄</a>
+<div class="sx-find">{% include 'sx_icon.html' with icon='M10 3a7 7 0 1 0 .01 0M15 15l6 6' %}<input aria-label="Поиск разделов" type="search" placeholder="Найти раздел" id="sx-search"><kbd>/</kbd></div>
+<nav id="sx-links">{% for title,links in menu_groups %}<div><small>{% if not forloop.first and not forloop.last %}<button type="button" aria-expanded="true" data-group="{{ title }}">{{ title }}</button>{% else %}{{ title }}{% endif %}</small>{% for l in links %}<a href="{{ l.url }}" data-sx="{{ l.key }}">{% include 'sx_icon.html' with icon=l.path %}<span>{{ l.label }}</span></a>{% endfor %}</div>{% endfor %}<p hidden>Раздел не найден</p></nav>
+<a class="sx-ai" href="{{ assistant.url }}">{% include 'sx_icon.html' with icon=assistant.path %}Slotix AI <span>↗</span></a>
+</aside>
+<div id="sx-mobile"><button data-open aria-label="Открыть меню" aria-controls="sx-side">{% include 'sx_icon.html' with icon='M3 6h18M3 12h18M3 18h18' %}</button><a href="/#home">{{ space.name }}</a><a href="{{ assistant.url }}" aria-label="Slotix AI">{% include 'sx_icon.html' with icon=assistant.path %}</a></div>
+<nav id="sx-dock" aria-label="Быстрая навигация">{% for l in dock %}<a href="{{ l.url }}" title="{{ l.label }}" data-sx="{{ l.key }}">{% include 'sx_icon.html' with icon=l.path %}<span>{{ l.label }}</span></a>{% endfor %}<button data-open aria-controls="sx-side">{% include 'sx_icon.html' with icon='M4 6h16M4 12h16M4 18h16' %}<span>Ещё</span></button></nav>

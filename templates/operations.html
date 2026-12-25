@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="/static/constructor.css">
+<div class="constructor-page"><section>
+{% if record %}<a href="{% url 'custom_record' record.section.nav_key record.pk %}">← Карточка</a><h1>{{ record.title }}</h1>
+{% if record.cycle.active %}<p>Следующее начисление {{ record.cycle.next_day }} · {{ record.cycle.amount }} ₽</p>{% endif %}
+{% if record.due and record.due < today and not record.status.closed %}<strong>Срок истёк {{ record.due }}</strong>{% endif %}
+{% else %}<a href="/">← Главная</a><h1>Филиалы и склады</h1><a href="/modules/">Подключить склад и продажи</a>
+{% for o in outlets %}<p>{{ o.name }} · {{ o.address }}</p>{% endfor %}{% endif %}
+{% if error %}<p role="alert">{{ error }} <a href="/modules/">Настройки CRM</a></p>{% endif %}
+{% if business.access_active %}{% include 'operation_forms.html' %}{% if extra %}<details><summary>Другие действия</summary>{% include 'operation_forms.html' with actions=extra %}</details>{% endif %}{% endif %}</section>
+{% if not record %}<section><h2>Остатки</h2>{% for p in products %}<p>{{ p.name }} · основной {{ p.quantity }} · всего <b>{{ p.total }}</b></p>{% endfor %}
+{% for x in bins %}<p>{{ x.outlet }} · {{ x.product }} × {{ x.quantity }}</p>{% endfor %}</section>{% endif %}
+<section><h2>История операций</h2>{% for op in history %}<article><small>{{ op.created }}</small><h3>{{ op.title }}</h3>
+{{ op.data.summary }}{% if op.data.amount %}{{ op.data.amount }} ₽{% endif %} {{ op.data.staff }} {{ op.data.day }} {{ op.data.author }} {{ op.data.route|linebreaksbr }} {{ op.data.note|linebreaksbr }}
+{% if op.action == 'asset' %}Остаточная стоимость {{ op.residual }} ₽{% endif %}
+{% if op.order %}Заказ №{{ op.order.pk }} · {{ op.order.get_status_display }}{% endif %}
+{% if op.receipt %}Чек №{{ op.receipt.pk }} {% if op.receipt.returned_on %}возвращён{% endif %}{% endif %}
+{% if op.action == 'paper' %}<a href="{% url 'op_paper' op.pk %}">Печать / сохранить PDF</a>{% endif %}</article>{% empty %}<p>Операций пока нет</p>{% endfor %}</section></div>{% endblock %}

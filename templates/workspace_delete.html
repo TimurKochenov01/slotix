@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+    <h1>Удалить бизнес?</h1>
+    <h2>{{ business.name }}</h2>
+    <p>Все клиенты, записи, сотрудники, услуги, расходы и настройки этой CRM будут удалены без возможности восстановления. Остальные бизнесы и Telegram-аккаунт сохранятся.</p>
+    <p>Доступ и подписка этого рабочего пространства также будут удалены. Возврат оплаты не производится автоматически.</p>
+    {% if error %}<p role="alert" style="color:#c03939">{{ error }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label for="confirmation">Введите название бизнеса: <strong>{{ business.name }}</strong></label>
+        <input id="confirmation" name="confirmation" type="text" required autocomplete="off">
+        <button type="submit" style="background:#b42318;color:white">Удалить навсегда</button>
+    </form>
+    <p><a href="{% url 'workspaces' %}">Отмена — вернуться к моим бизнесам</a></p>
+</section>
+{% endblock %}

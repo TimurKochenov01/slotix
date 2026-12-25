@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+    <h1>Ваш бизнес.<br>Ваша CRM.</h1>
+    <p>Соберите рабочее пространство под свои задачи.</p>
+    <form>{% csrf_token %}
+    </form>
+    <p id="status">Откройте приложение через @SlotixAppBot. Для локального теста можно войти через /admin/.</p>
+</section>
+<script>
+    const app = window.Telegram?.WebApp;
+    if (app?.initData) {
+        app.ready();
+        app.expand();
+        fetch('/auth/telegram/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({initData: app.initData})
+        }).then(r => {
+            if (!r.ok) throw Error();
+            location.reload();
+        }).catch(() => document.querySelector('#status').textContent = 'Ошибка авторизации. Откройте приложение заново.');
+    }
+</script>
+{% endblock %}
